@@ -5,14 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestão de Competências</title>
     
-<link rel="icon" href="./favicon.ico" sizes="any">
-<link rel="stylesheet" href="./assets/inter.css">
-    
+    <link rel="icon" href="./favicon.ico" sizes="any">
     <link rel="stylesheet" href="./assets/inter.css">
-    <script src="./assets/tailwindcss.js" onerror="var s=document.createElement('script');s.src='https://cdn.tailwindcss.com';document.head.appendChild(s);"></script>
-    <script src="./assets/chart.umd.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/chart.js';document.head.appendChild(s);"></script>
-    <script src="./assets/lucide.min.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/lucide@latest';document.head.appendChild(s);"></script>
-
     <script>
         window.tailwind = window.tailwind || {};
         tailwind.config = {
@@ -33,27 +27,97 @@
                 }
             }
         };
+        function loadTailwindFallback() {
+            if (window.__tailwindFallbackLoaded) return;
+            window.__tailwindFallbackLoaded = true;
+            var s = document.createElement('script');
+            s.src = 'https://cdn.tailwindcss.com';
+            document.head.appendChild(s);
+        }
     </script>
+    <script src="./assets/tailwindcss.js" onerror="loadTailwindFallback()"></script>
+    <script>
+        // Caso ./assets/tailwindcss.js exista mas seja um 404/HTML vazio ou não inicialize o Play CDN
+        window.addEventListener('DOMContentLoaded', function() {
+            var testEl = document.createElement('div');
+            testEl.className = 'hidden';
+            document.body.appendChild(testEl);
+            var isHidden = window.getComputedStyle(testEl).display === 'none';
+            document.body.removeChild(testEl);
+            if (!isHidden) {
+                loadTailwindFallback();
+            }
+        });
+    </script>
+    <script src="./assets/chart.umd.min.js" defer></script>
+    <script src="./assets/lucide.min.js" defer></script>
+
     <style>
-        * { border-radius: 0 !important; }
-        body { font-family: "Segoe UI", "Open Sans", Roboto, Arial, sans-serif; background-color: #F8FAFC; }
+        * { border-radius: 0 !important; box-sizing: border-box; }
+        body { font-family: "Segoe UI", "Open Sans", Roboto, Arial, sans-serif; background-color: #F8FAFC; margin: 0; }
+        .hidden { display: none !important; }
+
+        /* Proteção crítica do cabeçalho e menu antes mesmo do Tailwind processar o DOM */
+        #header {
+            background-color: #000000 !important;
+            color: #ffffff !important;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
         #navbar-main {
-            background-color: #000000;
+            background-color: #000000 !important;
             font-family: "Segoe UI", "Open Sans", Roboto, Arial, sans-serif;
+            max-width: 80rem;
+            margin-left: auto;
+            margin-right: auto;
+            padding-left: 1rem;
+            padding-right: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
             min-height: 76px;
         }
+        #desktop-main-nav {
+            display: flex;
+            align-items: center;
+        }
+        #desktop-main-nav .relative {
+            position: relative;
+        }
+        #header [data-lucide] {
+            width: 18px;
+            height: 18px;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        @media (max-width: 767px) {
+            #header .desktop-nav-wrapper { display: none !important; }
+            #header .mobile-nav-controls { display: flex !important; align-items: center; gap: 0.75rem; }
+        }
+        @media (min-width: 768px) {
+            #header .desktop-nav-wrapper { display: flex !important; align-items: center; justify-content: flex-end; flex: 1; }
+            #header .mobile-nav-controls { display: none !important; }
+            #mobile-nav-drawer { display: none !important; }
+        }
+
         .splus-nav-item {
             font-size: 15px;
             font-weight: 400;
             letter-spacing: 0.01em;
             line-height: 1.5;
             color: #ffffff;
+            background: transparent;
+            border: 0;
+            border-bottom: 3px solid transparent;
             padding: 26px 14px;
             display: inline-flex;
             align-items: center;
             gap: 7px;
+            cursor: pointer;
             transition: color 0.15s ease, background-color 0.15s ease;
-            border-bottom: 3px solid transparent;
             white-space: nowrap;
         }
         .splus-nav-item:hover,
@@ -84,13 +148,19 @@
             color: #00bef1;
         }
         .splus-flyout {
-            background-color: #000000;
+            position: absolute;
+            top: 100%;
+            background-color: #000000 !important;
             border-top: 2px solid #0072bc;
             border-left: 1px solid rgba(255,255,255,0.12);
             border-right: 1px solid rgba(255,255,255,0.12);
             border-bottom: 1px solid rgba(255,255,255,0.12);
             min-width: 220px;
+            z-index: 50;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
         }
+        .splus-flyout.flyout-left { left: 0; }
+        .splus-flyout.flyout-right { right: 0; }
         .splus-flyout-link {
             font-family: "Segoe UI", "Open Sans", Roboto, Arial, sans-serif;
             font-size: 14px;
@@ -100,9 +170,16 @@
             display: block;
             width: 100%;
             text-align: left;
+            background-color: #000000;
             color: #f1f5f9;
+            border: 0;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
             border-left: 3px solid transparent;
+            cursor: pointer;
             transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+        .splus-flyout-link:last-child {
+            border-bottom: 0;
         }
         .splus-flyout-link:hover {
             background-color: #11161f;
@@ -127,26 +204,19 @@
 
     <header id="header" class="bg-black text-white sticky top-0 z-50 border-b border-white/10" role="banner" aria-label="Cabeçalho do sítio">
         <nav id="navbar-main" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+            <a href="#" onclick="switchTab('tab-dashboard'); return false;"
+               title="Gestão de Competências"
+               rel="home"
+               class="flex items-center gap-3.5 py-3 shrink-0 group">
+                <img src="logo_small.svg"
+                     alt="Logótipo S+"
+                     width="44"
+                     height="44"
+                     style="height: 44px; width: auto; max-height: 44px;"
+                     class="h-[44px] w-auto object-contain block">
+            </a>
 
-
-            
-<a href="#" onclick="switchTab('tab-dashboard'); return false;"
-   title="Gestão de Competências"
-   rel="home"
-   class="flex items-center gap-3.5 py-3 shrink-0 group">
-
-    <img src="logo_small.svg"
-         alt="Logótipo S+"
-         width="44"
-         height="44"
-         style="height: 44px; width: auto; max-height: 44px;"
-         class="h-[44px] w-auto object-contain block">
-
-</a>
-
-
-            
-            <div class="hidden md:flex items-center justify-end flex-1">
+            <div class="desktop-nav-wrapper hidden md:flex items-center justify-end flex-1">
                 <nav id="desktop-main-nav" aria-label="Menu principal" class="flex items-center">
                     <div class="relative" data-nav-group="colaboradores">
                         <button type="button" id="top-group-colaboradores" onclick="toggleDesktopDropdown('colaboradores')" aria-expanded="false"
@@ -154,7 +224,7 @@
                             <span>Colaboradores</span>
                             <span class="splus-caret" aria-hidden="true"></span>
                         </button>
-                        <div id="dropdown-colaboradores" class="hidden absolute left-0 top-full splus-flyout shadow-2xl z-50 divide-y divide-white/10">
+                        <div id="dropdown-colaboradores" class="hidden splus-flyout flyout-left">
                             <button type="button" id="top-link-dashboard" onclick="switchTab('tab-dashboard')" class="splus-flyout-link is-active-link">Dashboard</button>
                             <button type="button" id="top-link-eval" onclick="switchTab('tab-eval')" class="splus-flyout-link">Registo</button>
                         </div>
@@ -166,7 +236,7 @@
                             <span>Competências</span>
                             <span class="splus-caret" aria-hidden="true"></span>
                         </button>
-                        <div id="dropdown-competencias" class="hidden absolute left-0 top-full splus-flyout shadow-2xl z-50 divide-y divide-white/10">
+                        <div id="dropdown-competencias" class="hidden splus-flyout flyout-left">
                             <button type="button" id="top-link-matrix" onclick="switchTab('tab-matrix')" class="splus-flyout-link">Função</button>
                             <button type="button" id="top-link-colab" onclick="switchTab('tab-colab')" class="splus-flyout-link">Equipa</button>
                         </div>
@@ -178,7 +248,7 @@
                             <span>Formações</span>
                             <span class="splus-caret" aria-hidden="true"></span>
                         </button>
-                        <div id="dropdown-formacoes" class="hidden absolute right-0 top-full splus-flyout shadow-2xl z-50 divide-y divide-white/10">
+                        <div id="dropdown-formacoes" class="hidden splus-flyout flyout-right">
                             <button type="button" id="top-link-inserir-formacoes" onclick="switchTab('tab-inserir-formacoes')" class="splus-flyout-link">Registo</button>
                             <button type="button" id="top-link-formacoes" onclick="switchTab('tab-formacoes')" class="splus-flyout-link">Consulta</button>
                             <button type="button" id="top-link-matriz-formacoes" onclick="switchTab('tab-matriz-formacoes')" class="splus-flyout-link">Perfil</button>
@@ -187,7 +257,7 @@
                 </nav>
             </div>
 
-            <div class="flex items-center gap-3 md:hidden">
+            <div class="mobile-nav-controls flex items-center gap-3 md:hidden">
                 <span id="mobile-current-tab-label" class="text-[13px] font-normal text-[#00bef1] truncate max-w-[180px]">Colaboradores • Dashboard</span>
                 <button type="button" id="mobile-menu-toggle" onclick="toggleMobileMenu()" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Abrir menu de navegação"
                         class="p-2 text-white hover:text-[#00bef1] hover:bg-white/10 border border-white/20 transition flex items-center justify-center">
@@ -249,7 +319,6 @@
     </section>
 
     <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow flex flex-col space-y-6">
-
         <div id="proficiencia-legend-box" class="hidden bg-white p-4 shadow-sm border border-slate-200">
             <div class="flex items-center justify-between mb-3">
                 <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
@@ -3482,6 +3551,7 @@
     </script>
 </body>
 </html>
+
 
 
 
