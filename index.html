@@ -127,14 +127,22 @@
 
     <header id="header" class="bg-black text-white sticky top-0 z-50 border-b border-white/10" role="banner" aria-label="Cabeçalho do sítio">
         <nav id="navbar-main" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-            <a href="#" onclick="switchTab('tab-dashboard'); return false;" title="Início | Matriz de Competências" rel="home" class="flex items-center gap-3.5 py-3 shrink-0 group">
-                <svg class="h-[44px] w-auto text-white" viewBox="0 0 64 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logótipo S+">
-                    <path d="M23 11C23 7.4 19.8 5.2 15.6 5.2C11.1 5.2 8 7.5 8 11.2C8 14.8 11 16.5 16.2 17.9C21.8 19.3 24.8 21.4 24.8 25.8C24.8 30.5 21 33.4 15.4 33.4C9.9 33.4 6.5 30.8 6.1 26.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/>
-                    <line x1="46" y1="8" x2="46" y2="33" stroke="currentColor" stroke-width="2.3" stroke-linecap="square"/>
-                    <line x1="33.5" y1="20.5" x2="58.5" y2="20.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="square"/>
-                </svg>
-            </a>
 
+
+            
+<a href="#" onclick="switchTab('tab-dashboard'); return false;"
+   title="Gestão de Competências"
+   rel="home"
+   class="flex items-center gap-3.5 py-3 shrink-0 group">
+
+    <img src="logo_small.svg"
+         alt="Logótipo S+"
+         class="h-[44px] w-auto object-contain">
+
+</a>
+
+
+            
             <div class="hidden md:flex items-center justify-end flex-1">
                 <nav id="desktop-main-nav" aria-label="Menu principal" class="flex items-center">
                     <div class="relative" data-nav-group="colaboradores">
