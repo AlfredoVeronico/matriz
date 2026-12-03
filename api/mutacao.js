@@ -20,17 +20,42 @@ function assertValidIdentifier(name) {
   }
 }
 
+function normalizeId(id) {
+  const raw = String(id).trim();
+  return /^\d+$/.test(raw) ? Number(raw) : raw;
+}
+
+function sanitizePayload(payload) {
+  const clean = {};
+  for (const [k, v] of Object.entries(payload || {})) {
+    if (v !== undefined) {
+      assertValidIdentifier(k);
+      clean[k] = v;
+    }
+  }
+  return clean;
+}
+
 export default async function handler(req, res) {
+  if (req.method === 'GET') {
+    return res.status(200).json({
+      ok: true,
+      endpoint: '/api/mutacao',
+      schema: SCHEMA,
+      tabelasPermitidas: Array.from(TABELAS_PERMITIDAS)
+    });
+  }
+
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Método não permitido.' });
   }
 
   const supabaseUrl = process.env.SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY;
 
   if (!supabaseUrl || !supabaseKey) {
     return res.status(500).json({
-      error: 'Variáveis SUPABASE_URL ou SUPABASE_KEY em falta na Vercel.'
+      error: 'Variáveis SUPABASE_URL ou SUPABASE_SERVICE_ROLE_KEY / SUPABASE_KEY em falta.'
     });
   }
 
@@ -41,21 +66,14 @@ export default async function handler(req, res) {
   const { tabela, acao, payload, id } = req.body || {};
 
   if (!TABELAS_PERMITIDAS.has(tabela)) {
-    return res.status(403).json({ error: 'Tabela não permitida.' });
+    return res.status(403).json({ error: `Tabela não permitida: ${tabela}` });
   }
 
   try {
     assertValidIdentifier(tabela);
 
     if (acao === 'insert') {
-      const cleanPayload = {};
-      for (const [k, v] of Object.entries(payload || {})) {
-        if (v !== undefined) {
-          assertValidIdentifier(k);
-          cleanPayload[k] = v;
-        }
-      }
-
+      const cleanPayload = sanitizePayload(payload);
       if (Object.keys(cleanPayload).length === 0) {
         return res.status(400).json({ error: 'Payload vazio para inserção.' });
       }
@@ -64,63 +82,67 @@ export default async function handler(req, res) {
         .schema(SCHEMA)
         .from(tabela)
         .insert(cleanPayload)
-        .select()
-        .single();
+        .select();
 
-      if (error) {
-        throw error;
-      }
+      if (error) throw error;
 
-      return res.status(200).json({ ok: true, row: data || null });
+      return res.status(200).json({
+        ok: true,
+        row: Array.isArray(data) && data.length > 0 ? data[0] : null
+      });
     }
 
-    if (acao === 'update' && id !== undefined && id !== null && String(id).trim() !== '') {
-      const cleanPayload = {};
-      for (const [k, v] of Object.entries(payload || {})) {
-        if (v !== undefined) {
-          assertValidIdentifier(k);
-          cleanPayload[k] = v;
-        }
+    if (acao === 'update') {
+      if (id === undefined || id === null || String(id).trim() === '') {
+        return res.status(400).json({ error: 'ID inválido para atualização.' });
       }
 
+      const cleanPayload = sanitizePayload(payload);
       if (Object.keys(cleanPayload).length === 0) {
         return res.status(400).json({ error: 'Payload vazio para atualização.' });
       }
 
+      const filterId = normalizeId(id);
       const { data, error } = await supabase
         .schema(SCHEMA)
         .from(tabela)
         .update(cleanPayload)
-        .eq('id', id)
-        .select()
-        .maybeSingle();
+        .eq('id', filterId)
+        .select();
 
-      if (error) {
-        throw error;
+      if (error) throw error;
+
+      if (!data || data.length === 0) {
+        return res.status(404).json({
+          error: `Nenhum registo encontrado em "${tabela}" com id = ${String(id).trim()}.`
+        });
       }
 
-      return res.status(200).json({ ok: true, row: data || null });
+      return res.status(200).json({ ok: true, row: data[0] });
     }
 
-    if (acao === 'delete' && id !== undefined && id !== null && String(id).trim() !== '') {
+    if (acao === 'delete') {
+      if (id === undefined || id === null || String(id).trim() === '') {
+        return res.status(400).json({ error: 'ID inválido para remoção.' });
+      }
+
+      const filterId = normalizeId(id);
       const { error } = await supabase
         .schema(SCHEMA)
         .from(tabela)
         .delete()
-        .eq('id', id);
+        .eq('id', filterId);
 
-      if (error) {
-        throw error;
-      }
+      if (error) throw error;
 
       return res.status(200).json({ ok: true });
     }
 
-    return res.status(400).json({ error: 'Operação ou ID inválido.' });
+    return res.status(400).json({ error: `Ação inválida: ${acao}` });
   } catch (err) {
     console.error('Erro em /api/mutacao:', err);
     return res.status(500).json({
-      error: err.message || 'Erro ao guardar na base de dados.'
+      error: err?.message || 'Erro ao guardar na base de dados.'
     });
   }
 }
