@@ -34,6 +34,23 @@
             document.head.appendChild(s);
         }
     </script>
+
+<script>
+    window.tailwind = window.tailwind || {};
+    window.tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    schmitt: {
+                        blue: '#0055A5',
+                        darkBlue: '#041e42'
+                    }
+                }
+            }
+        }
+    };
+</script>
+    
     <script src="./assets/tailwindcss.js" onerror="loadTailwindFallback()"></script>
     <script>
         // Caso ./assets/tailwindcss.js exista mas seja um 404/HTML vazio ou não inicialize o Play CDN
