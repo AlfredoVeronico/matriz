@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestão de Competências</title>
     
-<link rel="icon" href="./favicon.ico" sizes="any">
-
-    <script src="./assets/tailwindcss.js" onerror="var s=document.createElement('script');s.src='https://cdn.tailwindcss.com';document.head.appendChild(s);"></script>
-    <script src="./assets/chart.umd.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/chart.js';document.head.appendChild(s);"></script>
-    <script src="./assets/lucide.min.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/lucide@latest';document.head.appendChild(s);"></script>
+    <link rel="icon" href="./favicon.ico" sizes="any">
+    <link rel="stylesheet" href="./assets/inter.css">
+    <script src="./assets/tailwindcss.js"></script>
+    <script src="./assets/chart.umd.min.js" defer></script>
+    <script src="./assets/lucide.min.js" defer></script>
 
     <script>
         window.tailwind = window.tailwind || {};
@@ -35,11 +35,46 @@
     <style>
         * { border-radius: 0 !important; }
         body { font-family: "Segoe UI", "Open Sans", Roboto, Arial, sans-serif; background-color: #F8FAFC; }
+
+        #header {
+            background-color: #000000;
+            color: #ffffff;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
         #navbar-main {
             background-color: #000000;
             font-family: "Segoe UI", "Open Sans", Roboto, Arial, sans-serif;
+            max-width: 80rem;
+            margin-left: auto;
+            margin-right: auto;
+            padding-left: 1rem;
+            padding-right: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
             min-height: 76px;
         }
+        #desktop-main-nav {
+            display: flex;
+            align-items: center;
+        }
+        #header [data-lucide] {
+            width: 18px;
+            height: 18px;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        @media (max-width: 767px) {
+            #header .md\:flex { display: none; }
+        }
+        @media (min-width: 768px) {
+            #header .md\:hidden { display: none; }
+        }
+
         .splus-nav-item {
             font-size: 15px;
             font-weight: 400;
@@ -125,25 +160,18 @@
 
     <header id="header" class="bg-black text-white sticky top-0 z-50 border-b border-white/10" role="banner" aria-label="Cabeçalho do sítio">
         <nav id="navbar-main" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+            <a href="#" onclick="switchTab('tab-dashboard'); return false;"
+               title="Gestão de Competências"
+               rel="home"
+               class="flex items-center gap-3.5 py-3 shrink-0 group">
+                <img src="logo_small.svg"
+                     alt="Logótipo S+"
+                     width="44"
+                     height="44"
+                     style="height: 44px; width: auto; max-height: 44px;"
+                     class="h-[44px] w-auto object-contain block">
+            </a>
 
-
-            
-<a href="#" onclick="switchTab('tab-dashboard'); return false;"
-   title="Gestão de Competências"
-   rel="home"
-   class="flex items-center gap-3.5 py-3 shrink-0 group">
-
-    <img src="logo_small.svg"
-         alt="Logótipo S+"
-         width="44"
-         height="44"
-         style="height: 44px; width: auto; max-height: 44px;"
-         class="h-[44px] w-auto object-contain block">
-
-</a>
-
-
-            
             <div class="hidden md:flex items-center justify-end flex-1">
                 <nav id="desktop-main-nav" aria-label="Menu principal" class="flex items-center">
                     <div class="relative" data-nav-group="colaboradores">
@@ -247,7 +275,6 @@
     </section>
 
     <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow flex flex-col space-y-6">
-
         <div id="proficiencia-legend-box" class="hidden bg-white p-4 shadow-sm border border-slate-200">
             <div class="flex items-center justify-between mb-3">
                 <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
@@ -3480,4 +3507,5 @@
     </script>
 </body>
 </html>
+
 
