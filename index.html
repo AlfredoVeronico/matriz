@@ -554,12 +554,11 @@
 
                 <div class="overflow-x-auto border border-slate-200 custom-scrollbar">
                     <table class="w-full text-left text-xs border-collapse">
-                        <thead class="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
+                        <thead id="colab-skills-thead" class="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
                             <tr>
                                 <th class="p-3">Categoria</th>
                                 <th class="p-3">Competência</th>
                                 <th class="p-3 text-center">Próximo Nível</th>
-                                <th class="p-3 text-center">Nível Atual</th>
                                 <th class="p-3 text-center">Estado / GAP</th>
                                 <th class="p-3">Plano de Ação Sugerido</th>
                             </tr>
@@ -2505,27 +2504,21 @@
             renderColaboradorProfile();
         }
 
-        function renderColaboradorDropdown() {
-            const select = $('colab-select');
-            const currentSelected = select.value;
+        function getTeamColaboradores() {
             const topoFilter = $('colab-filter-topo')?.value;
             const delFilter = $('colab-filter-delegacao')?.value;
             const deptFilter = $('colab-filter-tipo')?.value;
             const eqFilter = $('colab-filter-equipa')?.value;
 
-            let filtered = [];
+            let list = [];
             if (topoFilter == '1') {
-                filtered = dbData.colaboradores.filter((c) => !c.equipa_id && !c.delegacao_id && (!deptFilter || String(c.departamento_id) === String(deptFilter)));
-            } else if (!delFilter || !deptFilter || !eqFilter) {
-                select.innerHTML = '<option value="">Selecione Delegação, Departamento e Equipa...</option>';
-                populateColabCategoryFilter();
-                return;
-            } else {
+                list = dbData.colaboradores.filter((c) => !c.equipa_id && !c.delegacao_id && (!deptFilter || String(c.departamento_id) === String(deptFilter)));
+            } else if (delFilter && deptFilter && eqFilter) {
                 const isById = eqFilter.startsWith('id:');
                 const eqRawVal = eqFilter.split(':')[1];
                 const selectedEquipaObj = isById ? dbIndex.equipaById.get(String(eqRawVal)) : null;
 
-                filtered = dbData.colaboradores.filter((c) => {
+                list = dbData.colaboradores.filter((c) => {
                     const colabEq = c.equipa_id ? dbIndex.equipaById.get(String(c.equipa_id)) : null;
                     if (String(c.delegacao_id ?? colabEq?.delegacao_id) !== String(delFilter)) return false;
                     if (String(c.departamento_id ?? colabEq?.departamento_id) !== String(deptFilter)) return false;
@@ -2535,7 +2528,24 @@
                 });
             }
 
-            filtered.sort((a, b) => a.nome.localeCompare(b.nome));
+            return [...list].sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || '')));
+        }
+
+        function renderColaboradorDropdown() {
+            const select = $('colab-select');
+            const currentSelected = select.value;
+            const topoFilter = $('colab-filter-topo')?.value;
+            const delFilter = $('colab-filter-delegacao')?.value;
+            const deptFilter = $('colab-filter-tipo')?.value;
+            const eqFilter = $('colab-filter-equipa')?.value;
+
+            if (topoFilter != '1' && (!delFilter || !deptFilter || !eqFilter)) {
+                select.innerHTML = '<option value="">Selecione Delegação, Departamento e Equipa...</option>';
+                populateColabCategoryFilter();
+                return;
+            }
+
+            const filtered = getTeamColaboradores();
             if (filtered.length === 0) {
                 select.innerHTML = '<option value="">Sem colaboradores nesta equipa</option>';
             } else {
@@ -2548,7 +2558,8 @@
         function populateColabCategoryFilter() {
             const catFilterSelect = $('colab-cat-filter');
             const currentCat = catFilterSelect.value;
-            const colab = dbIndex.colabById.get(String($('colab-select').value || ''));
+            const teamColabs = getTeamColaboradores();
+            const colab = dbIndex.colabById.get(String($('colab-select').value || '')) || teamColabs[0] || null;
             if (!colab) {
                 catFilterSelect.innerHTML = '<option value="">Todas as Categorias</option>';
                 return;
@@ -2570,15 +2581,30 @@
             const colabId = $('colab-select').value;
             const catFilterId = $('colab-cat-filter').value;
             const card = $('colab-info-card');
+            const thead = $('colab-skills-thead');
             const tbody = $('colab-skills-tbody');
-            const colab = dbIndex.colabById.get(String(colabId || ''));
 
-            if (!colab) {
-                card.innerHTML = `<span class="text-slate-400 text-xs">Selecione a estrutura, delegação, área e equipa acima para visualizar a matriz individual.</span>`;
+            const teamColabs = getTeamColaboradores();
+            const colab = dbIndex.colabById.get(String(colabId || '')) || teamColabs[0] || null;
+
+            if (!colab && teamColabs.length === 0) {
+                card.innerHTML = `<span class="text-slate-400 text-xs">Selecione a estrutura, delegação, área e equipa acima para visualizar os níveis da equipa.</span>`;
+                if (thead) {
+                    thead.innerHTML = `
+                        <tr>
+                            <th class="p-3">Categoria</th>
+                            <th class="p-3">Competência</th>
+                            <th class="p-3 text-center">Próximo Nível</th>
+                            <th class="p-3 text-center">Estado / GAP</th>
+                            <th class="p-3">Plano de Ação Sugerido</th>
+                        </tr>
+                    `;
+                }
                 tbody.innerHTML = '';
                 return;
             }
 
+            const activeCols = teamColabs.length > 0 ? teamColabs : [colab];
             const deptId = colab.departamento_id;
             const dept = dbIndex.deptById.get(String(deptId)) || { nome: 'N/A' };
             let orgBadgeText = dept.nome;
@@ -2614,7 +2640,7 @@
                 <div class="flex items-center space-x-3">
                     <div class="w-10 h-10 bg-schmitt-blue text-white font-bold flex items-center justify-center text-sm">${escapeHtml(colab.nome.substring(0, 2).toUpperCase())}</div>
                     <div>
-                        <h3 class="font-bold text-slate-800 text-sm">${escapeHtml(colab.nome)}</h3>
+                        <h3 class="font-bold text-slate-800 text-sm">${escapeHtml(colab.nome)} <span class="text-xs font-normal text-slate-500">(${activeCols.length} colaborador(es) na equipa)</span></h3>
                         <p class="text-xs text-slate-500">Atual: <b class="text-slate-700">${escapeHtml(funcaoAtual.designacao)}</b> ➔ Alvo (Seguinte): <b class="text-emerald-700">${escapeHtml(funcaoAcima.designacao)}</b> • ${escapeHtml(orgBadgeText)}</p>
                     </div>
                 </div>
@@ -2623,6 +2649,24 @@
                     <div class="text-right"><span class="text-slate-500 block">GAPs / Necessidades</span><span class="font-bold text-base ${gaps > 0 ? 'text-amber-600' : 'text-emerald-600'}">${gaps}</span></div>
                 </div>
             `;
+
+            if (thead) {
+                thead.innerHTML = `
+                    <tr>
+                        <th class="p-3">Categoria</th>
+                        <th class="p-3">Competência</th>
+                        <th class="p-3 text-center">Próximo Nível</th>
+                        <th class="p-3 text-center">Estado / GAP</th>
+                        <th class="p-3">Plano de Ação Sugerido</th>
+                        ${activeCols.map((membro) => `
+                            <th class="p-3 text-center min-w-[115px]" title="${escapeHtml(membro.nome)}">
+                                <div class="truncate max-w-[140px] mx-auto">${escapeHtml(membro.nome)}</div>
+                                <div class="text-[10px] font-normal text-slate-500">Nível Atual</div>
+                            </th>
+                        `).join('')}
+                    </tr>
+                `;
+            }
 
             const deptCategorias = (dbIndex.catsByDept.get(String(deptId)) || [])
                 .filter((cat) => !catFilterId || String(cat.id) === String(catFilterId))
@@ -2637,16 +2681,28 @@
                     const currLvl = dbIndex.evalMap.get(`${colab.id}:${comp.id}`)?.nivel_atual || 0;
                     const diff = currLvl - reqLvl;
 
+                    const memberCellsHtml = activeCols.map((membro) => {
+                        const mLvl = dbIndex.evalMap.get(`${membro.id}:${comp.id}`)?.nivel_atual || 0;
+                        return `
+                            <td class="p-3 text-center cursor-pointer hover:bg-blue-50/50 transition group"
+                                onclick="openEvalModal('${escapeHtml(String(membro.id))}', '${escapeHtml(String(comp.id))}', ${mLvl})"
+                                title="Clique para editar nível atual de ${escapeHtml(membro.nome)}">
+                                <div class="relative">
+                                    ${getLevelBadge(mLvl, false)}
+                                    <span class="absolute -top-1 -right-1 opacity-0 group-hover:opacity-100 text-[10px] text-schmitt-blue font-bold">✎</span>
+                                </div>
+                            </td>
+                        `;
+                    }).join('');
+
                     rows.push(`
                         <tr class="hover:bg-slate-50">
                             <td class="p-3 text-slate-500 text-[11px]">${escapeHtml(catObj.nome)}</td>
                             <td class="p-3 font-semibold text-slate-800">${escapeHtml(comp.nome)}</td>
                             <td class="p-3 text-center" title="Próximo nível para ${escapeHtml(funcaoAcima.designacao)}">${getLevelBadge(reqLvl, false)}</td>
-                            <td class="p-3 text-center cursor-pointer hover:bg-blue-50/50 transition group" onclick="openEvalModal('${escapeHtml(String(colab.id))}', '${escapeHtml(String(comp.id))}', ${currLvl})" title="Clique para editar nível atual">
-                                <div class="relative">${getLevelBadge(currLvl, false)}<span class="absolute -top-1 -right-1 opacity-0 group-hover:opacity-100 text-[10px] text-schmitt-blue font-bold">✎</span></div>
-                            </td>
                             <td class="p-3 text-center">${getGapStateBadge(diff, reqLvl)}</td>
                             <td class="p-3 text-xs text-slate-600">${getGapActionPlan(diff, reqLvl)}</td>
+                            ${memberCellsHtml}
                         </tr>
                     `);
                 });
