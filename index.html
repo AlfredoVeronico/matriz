@@ -3,13 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Plataforma de Gestão & Consulta de Competências | Schmitt + Sohn</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <title>Gestão de Competências</title>
+    <link rel="icon" href="https://intranet.intern.schmitt-aufzuege.com/themes/contrib/susintranet/images/favicons/favicon.ico">
+    <link rel="stylesheet" href="./assets/inter.css">
+    <script src="./assets/tailwindcss.js" onerror="var s=document.createElement('script');s.src='https://cdn.tailwindcss.com';document.head.appendChild(s);"></script>
+    <script src="./assets/chart.umd.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/chart.js';document.head.appendChild(s);"></script>
+    <script src="./assets/lucide.min.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/lucide@latest';document.head.appendChild(s);"></script>
 
     <script>
+        window.tailwind = window.tailwind || {};
         tailwind.config = {
             theme: {
                 extend: {
@@ -19,19 +21,97 @@
                     },
                     colors: {
                         schmitt: {
-                            topBar: '#06070a', navyHero: '#041e42', blue: '#0055A5',
-                            darkBlue: '#041e42', accent: '#0083CA', lightBg: '#F8FAFC',
+                            topBar: '#000000', navyHero: '#041e42', blue: '#0055A5',
+                            darkBlue: '#041e42', accent: '#0072bc', cyan: '#00bef1', lightBg: '#F8FAFC',
                             cardBg: '#FFFFFF', green: '#10B981', amber: '#F59E0B', red: '#EF4444'
                         }
                     },
-                    fontFamily: { sans: ['Inter', 'Segoe UI', 'sans-serif'] }
+                    fontFamily: { sans: ['"Segoe UI"', '"Open Sans"', 'Roboto', 'Arial', 'sans-serif'] }
                 }
             }
         };
     </script>
     <style>
         * { border-radius: 0 !important; }
-        body { font-family: 'Inter', sans-serif; background-color: #F8FAFC; }
+        body { font-family: "Segoe UI", "Open Sans", Roboto, Arial, sans-serif; background-color: #F8FAFC; }
+        #navbar-main {
+            background-color: #000000;
+            font-family: "Segoe UI", "Open Sans", Roboto, Arial, sans-serif;
+            min-height: 76px;
+        }
+        .splus-nav-item {
+            font-size: 15px;
+            font-weight: 400;
+            letter-spacing: 0.01em;
+            line-height: 1.5;
+            color: #ffffff;
+            padding: 26px 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: color 0.15s ease, background-color 0.15s ease;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+        }
+        .splus-nav-item:hover,
+        .splus-nav-item[aria-expanded="true"] {
+            color: #00bef1;
+        }
+        .splus-nav-item.is-active-group {
+            color: #ffffff;
+            font-weight: 600;
+            border-bottom-color: #0072bc;
+        }
+        .splus-nav-item.is-active-group:hover {
+            color: #00bef1;
+        }
+        .splus-caret {
+            display: inline-block;
+            width: 0;
+            height: 0;
+            margin-left: 2px;
+            vertical-align: middle;
+            border-top: 5px solid currentColor;
+            border-right: 4px solid transparent;
+            border-left: 4px solid transparent;
+            transition: transform 0.18s ease;
+        }
+        .splus-nav-item[aria-expanded="true"] .splus-caret {
+            transform: rotate(180deg);
+            color: #00bef1;
+        }
+        .splus-flyout {
+            background-color: #000000;
+            border-top: 2px solid #0072bc;
+            border-left: 1px solid rgba(255,255,255,0.12);
+            border-right: 1px solid rgba(255,255,255,0.12);
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+            min-width: 220px;
+        }
+        .splus-flyout-link {
+            font-family: "Segoe UI", "Open Sans", Roboto, Arial, sans-serif;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 1.4;
+            padding: 12px 18px;
+            display: block;
+            width: 100%;
+            text-align: left;
+            color: #f1f5f9;
+            border-left: 3px solid transparent;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+        .splus-flyout-link:hover {
+            background-color: #11161f;
+            color: #00bef1;
+            border-left-color: #00bef1;
+        }
+        .splus-flyout-link.is-active-link {
+            background-color: #0b192c;
+            color: #ffffff;
+            font-weight: 600;
+            border-left-color: #0072bc;
+        }
         .hero-dark-blue { background: linear-gradient(90deg, #031733 0%, #062552 65%, #0a3470 100%); }
         .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
@@ -42,104 +122,102 @@
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col">
 
-    <header class="bg-schmitt-topBar text-white sticky top-0 z-50 border-b border-white/10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16 gap-4">
-                <div class="flex items-center gap-7 min-w-0">
-                    <a href="#" onclick="switchTab('tab-dashboard'); return false;" class="flex items-center shrink-0" title="Matriz de Competências">
-                        <svg class="h-[42px] w-auto text-white" viewBox="0 0 64 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M23 11C23 7.4 19.8 5.2 15.6 5.2C11.1 5.2 8 7.5 8 11.2C8 14.8 11 16.5 16.2 17.9C21.8 19.3 24.8 21.4 24.8 25.8C24.8 30.5 21 33.4 15.4 33.4C9.9 33.4 6.5 30.8 6.1 26.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/>
-                            <line x1="46" y1="8" x2="46" y2="33" stroke="currentColor" stroke-width="2.3" stroke-linecap="square"/>
-                            <line x1="33.5" y1="20.5" x2="58.5" y2="20.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="square"/>
-                        </svg>
-                    </a>
+    <header id="header" class="bg-black text-white sticky top-0 z-50 border-b border-white/10" role="banner" aria-label="Cabeçalho do sítio">
+        <nav id="navbar-main" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+            <a href="#" onclick="switchTab('tab-dashboard'); return false;" title="Início | Matriz de Competências" rel="home" class="flex items-center gap-3.5 py-3 shrink-0 group">
+                <svg class="h-[44px] w-auto text-white" viewBox="0 0 64 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logótipo S+">
+                    <path d="M23 11C23 7.4 19.8 5.2 15.6 5.2C11.1 5.2 8 7.5 8 11.2C8 14.8 11 16.5 16.2 17.9C21.8 19.3 24.8 21.4 24.8 25.8C24.8 30.5 21 33.4 15.4 33.4C9.9 33.4 6.5 30.8 6.1 26.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/>
+                    <line x1="46" y1="8" x2="46" y2="33" stroke="currentColor" stroke-width="2.3" stroke-linecap="square"/>
+                    <line x1="33.5" y1="20.5" x2="58.5" y2="20.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="square"/>
+                </svg>
+            </a>
 
-                    <nav id="desktop-main-nav" aria-label="Menu principal" class="hidden md:flex items-center gap-6 lg:gap-8 text-xs lg:text-sm font-medium text-slate-200">
-                        <div class="relative group" data-nav-group="colaboradores">
-                            <button type="button" id="top-group-colaboradores" onclick="toggleDesktopDropdown('colaboradores')" aria-expanded="false"
-                                    class="py-5 border-b-2 border-sky-400 text-white font-semibold transition whitespace-nowrap inline-flex items-center gap-1.5">
-                                <span>Colaboradores</span>
-                                <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-80"></i>
-                            </button>
-                            <div id="dropdown-colaboradores" class="hidden group-hover:block focus-within:block absolute left-0 top-full min-w-[230px] bg-[#090c12] border border-white/15 shadow-xl z-50 divide-y divide-white/10">
-                                <button type="button" id="top-link-dashboard" onclick="switchTab('tab-dashboard')" class="w-full text-left px-4 py-3 text-xs border-l-2 border-sky-400 bg-white/10 text-white font-semibold hover:bg-white/10 transition">Dashboard</button>
-                                <button type="button" id="top-link-eval" onclick="switchTab('tab-eval')" class="w-full text-left px-4 py-3 text-xs border-l-2 border-transparent text-slate-200 hover:text-white hover:bg-white/5 transition">Registo de Colaboradores</button>
-                            </div>
+            <div class="hidden md:flex items-center justify-end flex-1">
+                <nav id="desktop-main-nav" aria-label="Menu principal" class="flex items-center">
+                    <div class="relative" data-nav-group="colaboradores">
+                        <button type="button" id="top-group-colaboradores" onclick="toggleDesktopDropdown('colaboradores')" aria-expanded="false"
+                                class="splus-nav-item is-active-group">
+                            <span>Colaboradores</span>
+                            <span class="splus-caret" aria-hidden="true"></span>
+                        </button>
+                        <div id="dropdown-colaboradores" class="hidden absolute left-0 top-full splus-flyout shadow-2xl z-50 divide-y divide-white/10">
+                            <button type="button" id="top-link-dashboard" onclick="switchTab('tab-dashboard')" class="splus-flyout-link is-active-link">Dashboard</button>
+                            <button type="button" id="top-link-eval" onclick="switchTab('tab-eval')" class="splus-flyout-link">Registo</button>
                         </div>
+                    </div>
 
-                        <div class="relative group" data-nav-group="matriz-competencias">
-                            <button type="button" id="top-group-matriz-competencias" onclick="toggleDesktopDropdown('matriz-competencias')" aria-expanded="false"
-                                    class="py-5 border-b-2 border-transparent text-slate-200 hover:text-white transition whitespace-nowrap inline-flex items-center gap-1.5">
-                                <span>Matriz de Competências</span>
-                                <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-80"></i>
-                            </button>
-                            <div id="dropdown-matriz-competencias" class="hidden group-hover:block focus-within:block absolute left-0 top-full min-w-[230px] bg-[#090c12] border border-white/15 shadow-xl z-50 divide-y divide-white/10">
-                                <button type="button" id="top-link-matrix" onclick="switchTab('tab-matrix')" class="w-full text-left px-4 py-3 text-xs border-l-2 border-transparent text-slate-200 hover:text-white hover:bg-white/5 transition">Matriz Requisitos</button>
-                                <button type="button" id="top-link-colab" onclick="switchTab('tab-colab')" class="w-full text-left px-4 py-3 text-xs border-l-2 border-transparent text-slate-200 hover:text-white hover:bg-white/5 transition">Competências/Equipa</button>
-                            </div>
+                    <div class="relative" data-nav-group="competencias">
+                        <button type="button" id="top-group-competencias" onclick="toggleDesktopDropdown('competencias')" aria-expanded="false"
+                                class="splus-nav-item">
+                            <span>Competências</span>
+                            <span class="splus-caret" aria-hidden="true"></span>
+                        </button>
+                        <div id="dropdown-competencias" class="hidden absolute left-0 top-full splus-flyout shadow-2xl z-50 divide-y divide-white/10">
+                            <button type="button" id="top-link-matrix" onclick="switchTab('tab-matrix')" class="splus-flyout-link">Função</button>
+                            <button type="button" id="top-link-colab" onclick="switchTab('tab-colab')" class="splus-flyout-link">Equipa</button>
                         </div>
+                    </div>
 
-                        <div class="relative group" data-nav-group="desenvolvimento-competencias">
-                            <button type="button" id="top-group-desenvolvimento-competencias" onclick="toggleDesktopDropdown('desenvolvimento-competencias')" aria-expanded="false"
-                                    class="py-5 border-b-2 border-transparent text-slate-200 hover:text-white transition whitespace-nowrap inline-flex items-center gap-1.5">
-                                <span>Desenvolvimento Competências</span>
-                                <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-80"></i>
-                            </button>
-                            <div id="dropdown-desenvolvimento-competencias" class="hidden group-hover:block focus-within:block absolute left-0 top-full min-w-[240px] bg-[#090c12] border border-white/15 shadow-xl z-50 divide-y divide-white/10">
-                                <button type="button" id="top-link-inserir-formacoes" onclick="switchTab('tab-inserir-formacoes')" class="w-full text-left px-4 py-3 text-xs border-l-2 border-transparent text-slate-200 hover:text-white hover:bg-white/5 transition">Registo de Formações</button>
-                                <button type="button" id="top-link-formacoes" onclick="switchTab('tab-formacoes')" class="w-full text-left px-4 py-3 text-xs border-l-2 border-transparent text-slate-200 hover:text-white hover:bg-white/5 transition">Consulta de Formações</button>
-                                <button type="button" id="top-link-matriz-formacoes" onclick="switchTab('tab-matriz-formacoes')" class="w-full text-left px-4 py-3 text-xs border-l-2 border-transparent text-slate-200 hover:text-white hover:bg-white/5 transition">Matriz de formações</button>
-                            </div>
+                    <div class="relative" data-nav-group="formacoes">
+                        <button type="button" id="top-group-formacoes" onclick="toggleDesktopDropdown('formacoes')" aria-expanded="false"
+                                class="splus-nav-item">
+                            <span>Formações</span>
+                            <span class="splus-caret" aria-hidden="true"></span>
+                        </button>
+                        <div id="dropdown-formacoes" class="hidden absolute right-0 top-full splus-flyout shadow-2xl z-50 divide-y divide-white/10">
+                            <button type="button" id="top-link-inserir-formacoes" onclick="switchTab('tab-inserir-formacoes')" class="splus-flyout-link">Registo</button>
+                            <button type="button" id="top-link-formacoes" onclick="switchTab('tab-formacoes')" class="splus-flyout-link">Consulta</button>
+                            <button type="button" id="top-link-matriz-formacoes" onclick="switchTab('tab-matriz-formacoes')" class="splus-flyout-link">Perfil</button>
                         </div>
-                    </nav>
-                </div>
-
-                <div class="flex items-center gap-2 md:hidden">
-                    <span id="mobile-current-tab-label" class="text-xs font-semibold text-sky-300 truncate max-w-[170px]">Colaboradores • Dashboard</span>
-                    <button type="button" id="mobile-menu-toggle" onclick="toggleMobileMenu()" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Abrir menu de navegação"
-                            class="p-2 text-slate-200 hover:text-white hover:bg-white/10 border border-white/15 transition flex items-center justify-center">
-                        <i id="mobile-menu-icon-open" data-lucide="menu" class="w-5 h-5"></i>
-                        <i id="mobile-menu-icon-close" data-lucide="x" class="w-5 h-5 hidden"></i>
-                    </button>
-                </div>
+                    </div>
+                </nav>
             </div>
-        </div>
 
-        <div id="mobile-nav-drawer" class="hidden md:hidden bg-[#090c12] border-t border-white/10">
-            <nav aria-label="Menu principal telemóvel" class="max-w-7xl mx-auto px-4 py-3 space-y-3 text-xs font-medium">
+            <div class="flex items-center gap-3 md:hidden">
+                <span id="mobile-current-tab-label" class="text-[13px] font-normal text-[#00bef1] truncate max-w-[180px]">Colaboradores • Dashboard</span>
+                <button type="button" id="mobile-menu-toggle" onclick="toggleMobileMenu()" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Abrir menu de navegação"
+                        class="p-2 text-white hover:text-[#00bef1] hover:bg-white/10 border border-white/20 transition flex items-center justify-center">
+                    <i id="mobile-menu-icon-open" data-lucide="menu" class="w-5 h-5"></i>
+                    <i id="mobile-menu-icon-close" data-lucide="x" class="w-5 h-5 hidden"></i>
+                </button>
+            </div>
+        </nav>
+
+        <div id="mobile-nav-drawer" class="hidden md:hidden bg-black border-t border-white/15">
+            <nav aria-label="Menu principal telemóvel" class="max-w-7xl mx-auto px-4 py-4 space-y-4 text-[14px]">
                 <div class="space-y-1">
-                    <div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-sky-300/90">Colaboradores</div>
-                    <div class="flex flex-col divide-y divide-white/10 border border-white/10">
-                        <button type="button" id="mobile-link-dashboard" onclick="switchTab('tab-dashboard')" class="w-full text-left py-2.5 px-3 border-l-2 border-sky-400 bg-white/5 text-white font-semibold transition flex items-center justify-between">
-                            <span>Dashboard</span><i data-lucide="chevron-right" class="w-4 h-4 text-sky-400"></i>
+                    <div class="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#00bef1]">Colaboradores</div>
+                    <div class="flex flex-col divide-y divide-white/10 border border-white/15">
+                        <button type="button" id="mobile-link-dashboard" onclick="switchTab('tab-dashboard')" class="w-full text-left py-2.5 px-3.5 border-l-3 border-[#0072bc] bg-[#0b192c] text-white font-semibold transition flex items-center justify-between">
+                            <span>Dashboard</span><i data-lucide="chevron-right" class="w-4 h-4 text-[#00bef1]"></i>
                         </button>
-                        <button type="button" id="mobile-link-eval" onclick="switchTab('tab-eval')" class="w-full text-left py-2.5 px-3 border-l-2 border-transparent text-slate-200 hover:text-white hover:bg-white/5 transition flex items-center justify-between">
-                            <span>Registo de Colaboradores</span><i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+                        <button type="button" id="mobile-link-eval" onclick="switchTab('tab-eval')" class="w-full text-left py-2.5 px-3.5 border-l-3 border-transparent text-slate-200 hover:text-[#00bef1] hover:bg-white/5 transition flex items-center justify-between">
+                            <span>Registo</span><i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
                         </button>
                     </div>
                 </div>
                 <div class="space-y-1">
-                    <div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-sky-300/90">Matriz de Competências</div>
-                    <div class="flex flex-col divide-y divide-white/10 border border-white/10">
-                        <button type="button" id="mobile-link-matrix" onclick="switchTab('tab-matrix')" class="w-full text-left py-2.5 px-3 border-l-2 border-transparent text-slate-200 hover:text-white hover:bg-white/5 transition flex items-center justify-between">
-                            <span>Matriz Requisitos</span><i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+                    <div class="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#00bef1]">Competências</div>
+                    <div class="flex flex-col divide-y divide-white/10 border border-white/15">
+                        <button type="button" id="mobile-link-matrix" onclick="switchTab('tab-matrix')" class="w-full text-left py-2.5 px-3.5 border-l-3 border-transparent text-slate-200 hover:text-[#00bef1] hover:bg-white/5 transition flex items-center justify-between">
+                            <span>Função</span><i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
                         </button>
-                        <button type="button" id="mobile-link-colab" onclick="switchTab('tab-colab')" class="w-full text-left py-2.5 px-3 border-l-2 border-transparent text-slate-200 hover:text-white hover:bg-white/5 transition flex items-center justify-between">
-                            <span>Competências/Equipa</span><i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+                        <button type="button" id="mobile-link-colab" onclick="switchTab('tab-colab')" class="w-full text-left py-2.5 px-3.5 border-l-3 border-transparent text-slate-200 hover:text-[#00bef1] hover:bg-white/5 transition flex items-center justify-between">
+                            <span>Equipa</span><i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
                         </button>
                     </div>
                 </div>
                 <div class="space-y-1">
-                    <div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-sky-300/90">Desenvolvimento Competências</div>
-                    <div class="flex flex-col divide-y divide-white/10 border border-white/10">
-                        <button type="button" id="mobile-link-inserir-formacoes" onclick="switchTab('tab-inserir-formacoes')" class="w-full text-left py-2.5 px-3 border-l-2 border-transparent text-slate-200 hover:text-white hover:bg-white/5 transition flex items-center justify-between">
-                            <span>Registo de Formações</span><i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+                    <div class="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#00bef1]">Formações</div>
+                    <div class="flex flex-col divide-y divide-white/10 border border-white/15">
+                        <button type="button" id="mobile-link-inserir-formacoes" onclick="switchTab('tab-inserir-formacoes')" class="w-full text-left py-2.5 px-3.5 border-l-3 border-transparent text-slate-200 hover:text-[#00bef1] hover:bg-white/5 transition flex items-center justify-between">
+                            <span>Registo</span><i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
                         </button>
-                        <button type="button" id="mobile-link-formacoes" onclick="switchTab('tab-formacoes')" class="w-full text-left py-2.5 px-3 border-l-2 border-transparent text-slate-200 hover:text-white hover:bg-white/5 transition flex items-center justify-between">
-                            <span>Consulta de Formações</span><i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+                        <button type="button" id="mobile-link-formacoes" onclick="switchTab('tab-formacoes')" class="w-full text-left py-2.5 px-3.5 border-l-3 border-transparent text-slate-200 hover:text-[#00bef1] hover:bg-white/5 transition flex items-center justify-between">
+                            <span>Consulta</span><i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
                         </button>
-                        <button type="button" id="mobile-link-matriz-formacoes" onclick="switchTab('tab-matriz-formacoes')" class="w-full text-left py-2.5 px-3 border-l-2 border-transparent text-slate-200 hover:text-white hover:bg-white/5 transition flex items-center justify-between">
-                            <span>Matriz de formações</span><i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+                        <button type="button" id="mobile-link-matriz-formacoes" onclick="switchTab('tab-matriz-formacoes')" class="w-full text-left py-2.5 px-3.5 border-l-3 border-transparent text-slate-200 hover:text-[#00bef1] hover:bg-white/5 transition flex items-center justify-between">
+                            <span>Perfil</span><i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
                         </button>
                     </div>
                 </div>
@@ -150,7 +228,7 @@
     <section class="hero-dark-blue text-white border-b border-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Matriz de Competências &amp; Dashboard</h1>
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Gestão de Competências</h1>
                 <p id="active-section-subtitle" class="text-xs sm:text-sm text-sky-100/90 mt-1.5">Colaboradores • Dashboard</p>
             </div>
         </div>
@@ -180,7 +258,7 @@
                             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none"></i>
                             <input type="text" id="dash-colab-search"
                                    oninput="onDashboardColabSearchInput()"
-                                   onfocus="renderDashboardSearchResults(this.value)"
+                                   onfocus="onDashboardColabSearchFocus()"
                                    onkeydown="onDashboardColabSearchKeydown(event)"
                                    autocomplete="off"
                                    placeholder="Escreva o nome ou o num_mec (ex: 200239 ou Alfredo Silva)..."
@@ -217,7 +295,7 @@
                 </div>
 
                 <div class="bg-white p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Gaps de Formação</span>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Gaps de Competências</span>
                     <h4 id="dash-gap-count" class="text-3xl font-black text-amber-600 mt-1">0</h4>
                     <p class="text-xs text-slate-500 mt-3">Requisitos exigidos acima do nível atual</p>
                 </div>
@@ -243,9 +321,40 @@
                 <div class="bg-white p-6 border border-slate-200 shadow-sm flex flex-col">
                     <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
                         <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-500"></i>
-                        Necessidades de Formação (Gaps)
+                        Competências (Gaps)
                     </h3>
                     <div id="dash-gap-list" class="space-y-3 overflow-y-auto max-h-72 custom-scrollbar pr-2 flex-grow"></div>
+                </div>
+            </div>
+
+            <div id="dash-role-formacoes-section" class="bg-white p-6 border border-slate-200 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="graduation-cap" class="w-5 h-5 text-schmitt-blue"></i>
+                            <span>Formações do Departamento e Função</span>
+                        </h3>
+                        <p id="dash-role-formacoes-subtitle" class="text-xs text-slate-500 mt-0.5">Formações associadas ao departamento e função do colaborador.</p>
+                    </div>
+                    <span id="dash-role-formacoes-count" class="px-2.5 py-1 text-xs font-bold bg-sky-50 text-schmitt-blue border border-sky-200 w-fit">0 formações</span>
+                </div>
+
+                <div class="overflow-x-auto border border-slate-200 custom-scrollbar">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead class="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
+                            <tr>
+                                <th class="p-3">Área de Formação</th>
+                                <th class="p-3">Designação da Formação</th>
+                                <th class="p-3 text-center">Nível</th>
+                                <th class="p-3 text-center">Horas</th>
+                                <th class="p-3 text-center">Validade</th>
+                                <th class="p-3 text-center">Estado de Realização</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dash-role-formacoes-tbody" class="divide-y divide-slate-100 bg-white">
+                            <tr><td colspan="6" class="p-6 text-center text-slate-400">Selecione um colaborador para visualizar as formações associadas.</td></tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
@@ -551,22 +660,194 @@
             </div>
         </div>
 
-        <!-- TAB: MATRIZ DE FORMAÇÕES -->
+        <!-- TAB: MATRIZ DE FORMAÇÕES (CATÁLOGO / DEFINIÇÃO: formacoes) -->
         <div id="tab-matriz-formacoes" class="hidden space-y-4">
-            <div class="bg-white p-6 border border-slate-200/80 shadow-sm space-y-4">
+            <div class="bg-white p-5 border border-slate-200/80 shadow-sm space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
                     <div>
                         <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                            <i data-lucide="grid" class="w-5 h-5 text-schmitt-blue"></i>
-                            <span>Matriz de Formações</span>
+                            <i data-lucide="book-open-check" class="w-5 h-5 text-schmitt-blue"></i>
+                            <span>Catálogo de Formações (Departamentos, Funções e Áreas)</span>
                         </h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Vista consolidada de formações por colaborador, equipa ou área.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Consulte, insira ou altere formações associadas a cada área de formação, departamento e função.</p>
                     </div>
-                    <span class="px-3 py-1 text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 w-fit">Em desenvolvimento</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="prepareNewCatalogFormacao()" class="px-4 py-2 bg-schmitt-blue hover:bg-schmitt-darkBlue text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+                            <i data-lucide="plus" class="w-4 h-4"></i><span>Nova Formação</span>
+                        </button>
+                    </div>
                 </div>
-                <div class="p-6 bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-600 space-y-1.5">
-                    <p class="font-bold text-slate-800">Página reservada para desenvolvimento da Matriz de Formações.</p>
-                    <p>Quando definir a estrutura de linhas, colunas e filtros pretendidos, esta secção será preenchida mantendo o mesmo padrão visual e ligação aos dados.</p>
+
+                <form id="form-catalogo-formacao" onsubmit="handleSaveCatalogFormacao(event)" class="p-4 sm:p-5 bg-slate-50 border border-slate-200 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 pb-3">
+                        <div id="cat-formacao-mode-badge" class="text-xs font-bold text-schmitt-blue flex items-center gap-2">
+                            <i data-lucide="file-plus" class="w-4 h-4"></i>
+                            <span>Modo: Nova Formação no Catálogo</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="prepareNewCatalogFormacao()" class="px-3 py-1 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold transition">
+                                Limpar / Nova
+                            </button>
+                        </div>
+                    </div>
+
+                    <input type="hidden" id="cat-formacao-id" value="">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div>
+                            <label for="cat-formacao-dept" class="block text-xs font-semibold text-slate-600 mb-1">Departamento *</label>
+                            <select id="cat-formacao-dept" required onchange="onCatalogDeptChange()" class="w-full text-xs bg-white border border-slate-200 p-2.5 font-semibold text-slate-800 focus:outline-none focus:border-schmitt-blue">
+                                <option value="">Selecione o departamento...</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="cat-formacao-area" class="block text-xs font-semibold text-slate-600 mb-1">Área de Formação *</label>
+                            <select id="cat-formacao-area" required class="w-full text-xs bg-white border border-slate-200 p-2.5 font-semibold text-slate-800 focus:outline-none focus:border-schmitt-blue">
+                                <option value="">Selecione a área de formação...</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="cat-formacao-tipo" class="block text-xs font-semibold text-slate-600 mb-1">Nível / Tipo de Formação *</label>
+                            <select id="cat-formacao-tipo" required class="w-full text-xs bg-white border border-slate-200 p-2.5 font-semibold text-schmitt-blue focus:outline-none focus:border-schmitt-blue">
+                                <option value="inicial">Inicial</option>
+                                <option value="reciclagem">Reciclagem</option>
+                                <option value="avancada">Avançada</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border border-slate-200 p-3 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="block text-xs font-semibold text-slate-700">Funções Aplicáveis (selecione uma ou mais) *</span>
+                            <div class="flex items-center gap-3 text-[11px]">
+                                <button type="button" onclick="toggleAllCatalogFuncoes(true)" class="font-semibold text-schmitt-blue hover:underline">Selecionar Todas</button>
+                                <span class="text-slate-300">|</span>
+                                <button type="button" onclick="toggleAllCatalogFuncoes(false)" class="font-semibold text-slate-500 hover:text-slate-800 hover:underline">Limpar Seleção</button>
+                            </div>
+                        </div>
+                        <div id="cat-formacao-funcoes-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 pt-1 max-h-40 overflow-y-auto custom-scrollbar">
+                            <span class="text-xs text-slate-400">Selecione primeiro o departamento...</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+                        <div class="lg:col-span-5">
+                            <label for="cat-formacao-designacao" class="block text-xs font-semibold text-slate-600 mb-1">Designação da Formação *</label>
+                            <input type="text" id="cat-formacao-designacao" required maxlength="255" placeholder="Ex: Manobra MC2 / Segurança em Altura / EN 81-20"
+                                   class="w-full text-xs bg-white border border-slate-200 p-2.5 font-medium text-slate-800 focus:outline-none focus:border-schmitt-blue">
+                        </div>
+
+                        <div class="lg:col-span-2">
+                            <label for="cat-formacao-horas" class="block text-xs font-semibold text-slate-600 mb-1">Nº de Horas *</label>
+                            <input type="number" id="cat-formacao-horas" required min="0" step="0.25" placeholder="Ex: 16"
+                                   class="w-full text-xs bg-white border border-slate-200 p-2.5 font-medium text-slate-800 focus:outline-none focus:border-schmitt-blue">
+                        </div>
+
+                        <div class="lg:col-span-2">
+                            <label for="cat-formacao-validade" class="block text-xs font-semibold text-slate-600 mb-1">Validade (Anos)</label>
+                            <input type="number" id="cat-formacao-validade" min="0" step="1" placeholder="Opcional (ex: 3)"
+                                   class="w-full text-xs bg-white border border-slate-200 p-2.5 font-medium text-slate-800 focus:outline-none focus:border-schmitt-blue">
+                        </div>
+
+                        <div class="lg:col-span-3 flex items-center justify-between gap-3 bg-white border border-slate-200 px-3 py-2">
+                            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                                <input type="checkbox" id="cat-formacao-ativo" checked class="w-4 h-4 text-schmitt-blue border-slate-300 focus:ring-0">
+                                <span>Formação Ativa</span>
+                            </label>
+                            <button type="submit" id="btn-save-cat-formacao" class="px-4 py-2 bg-schmitt-blue hover:bg-schmitt-darkBlue text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+                                <i data-lucide="save" class="w-4 h-4"></i>
+                                <span id="btn-save-cat-formacao-label">Guardar</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <div id="cat-formacao-feedback" class="hidden p-3 text-xs font-semibold"></div>
+
+                <div class="p-4 bg-slate-50/70 border border-slate-200 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                            <i data-lucide="filter" class="w-3.5 h-3.5 text-schmitt-blue"></i>
+                            <span>Filtrar Formações Registadas</span>
+                        </h3>
+                        <button type="button" onclick="resetCatalogFilters()" class="text-xs font-semibold text-schmitt-blue hover:underline w-fit">
+                            Limpar Filtros
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+                        <div>
+                            <label for="cat-filter-dept" class="block text-[11px] font-semibold text-slate-600 mb-1">Departamento</label>
+                            <select id="cat-filter-dept" onchange="onCatalogFilterDeptChange()" class="w-full text-xs bg-white border border-slate-200 p-2 font-medium focus:outline-none">
+                                <option value="">Todos os Departamentos</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="cat-filter-funcao" class="block text-[11px] font-semibold text-slate-600 mb-1">Função</label>
+                            <select id="cat-filter-funcao" onchange="renderCatalogFormacoesTable()" class="w-full text-xs bg-white border border-slate-200 p-2 font-medium focus:outline-none">
+                                <option value="">Todas as Funções</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="cat-filter-area" class="block text-[11px] font-semibold text-slate-600 mb-1">Área de Formação</label>
+                            <select id="cat-filter-area" onchange="renderCatalogFormacoesTable()" class="w-full text-xs bg-white border border-slate-200 p-2 font-medium focus:outline-none">
+                                <option value="">Todas as Áreas</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="cat-filter-tipo" class="block text-[11px] font-semibold text-slate-600 mb-1">Nível / Tipo</label>
+                            <select id="cat-filter-tipo" onchange="renderCatalogFormacoesTable()" class="w-full text-xs bg-white border border-slate-200 p-2 font-medium focus:outline-none">
+                                <option value="">Todos os Níveis</option>
+                                <option value="inicial">Inicial</option>
+                                <option value="reciclagem">Reciclagem</option>
+                                <option value="avancada">Avançada</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="cat-filter-estado" class="block text-[11px] font-semibold text-slate-600 mb-1">Estado</label>
+                            <select id="cat-filter-estado" onchange="renderCatalogFormacoesTable()" class="w-full text-xs bg-white border border-slate-200 p-2 font-medium focus:outline-none">
+                                <option value="ALL">Todos (Ativos e Inativos)</option>
+                                <option value="ACTIVE">Apenas Ativos</option>
+                                <option value="INACTIVE">Apenas Inativos</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="cat-filter-search" class="block text-[11px] font-semibold text-slate-600 mb-1">Pesquisa</label>
+                            <div class="relative">
+                                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                <input type="text" id="cat-filter-search" oninput="renderCatalogFormacoesTable()" placeholder="Designação..."
+                                       class="w-full pl-8 pr-2.5 py-2 text-xs bg-white border border-slate-200 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto border border-slate-200 custom-scrollbar">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead class="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
+                            <tr>
+                                <th class="p-3">Departamento</th>
+                                <th class="p-3">Funções Aplicáveis</th>
+                                <th class="p-3">Área de Formação</th>
+                                <th class="p-3 text-center">Nível</th>
+                                <th class="p-3">Designação</th>
+                                <th class="p-3 text-center">Horas</th>
+                                <th class="p-3 text-center">Validade</th>
+                                <th class="p-3 text-center">Estado</th>
+                                <th class="p-3 text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cat-formacoes-tbody" class="divide-y divide-slate-100 bg-white">
+                            <tr><td colspan="9" class="p-6 text-center text-slate-400">A carregar formações...</td></tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
@@ -579,63 +860,94 @@
                         <i data-lucide="user-plus" class="w-5 h-5 text-schmitt-blue"></i>
                         <span>Registo e Atribuição de Colaborador</span>
                     </h2>
-                    <p class="text-xs text-slate-500">Atribua o colaborador à Sede ou a uma Delegação (Área/Departamento e Equipa 1 a 10).</p>
+                    <p class="text-xs text-slate-500">Introduza o número mecanográfico para pesquisar/editar um colaborador existente ou criar um novo registo e atribuir à Sede, Delegação ou Produção.</p>
                 </div>
 
                 <form id="form-colab-registo" onsubmit="handleSaveColaborador(event)" class="space-y-6">
-                    <div class="p-4 bg-slate-50 border border-slate-200 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-4 py-2.5 bg-slate-100 border border-slate-200 text-xs">
+                        <div id="reg-colab-mode-badge" class="font-bold text-schmitt-blue flex items-center gap-2">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                            <span>Modo: Novo Registo (introduza o num_mec para pesquisar)</span>
+                        </div>
+                        <button type="button" onclick="resetColaboradorForm()" class="px-3 py-1 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold transition w-fit">
+                            Limpar / Novo
+                        </button>
+                    </div>
+
+                    <div class="p-4 bg-white border border-slate-200 space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                            <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
+                                <i data-lucide="id-card" class="w-4 h-4 text-schmitt-blue"></i>
+                                <span>Dados Principais do Colaborador</span>
+                            </h3>
+                            <span id="reg-colab-lookup-hint" class="text-[11px] text-slate-500">Pesquisa automática por num_mec</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label for="reg-num-mec" class="block text-xs font-semibold text-slate-600 mb-1">Nº Mecanográfico (num_mec) *</label>
+                                <div class="relative">
+                                    <i data-lucide="hash" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                    <input type="number" id="reg-num-mec" required
+                                           oninput="onRegNumMecInput()" onblur="onRegNumMecInput()"
+                                           placeholder="Ex: 201068"
+                                           class="w-full pl-9 pr-3 py-2.5 text-xs bg-slate-50 border border-slate-200 font-bold text-schmitt-blue focus:bg-white focus:border-schmitt-blue focus:outline-none">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="reg-nome" class="block text-xs font-semibold text-slate-600 mb-1">Nome do Colaborador *</label>
+                                <input type="text" id="reg-nome" required placeholder="Nome completo"
+                                       class="w-full text-xs bg-slate-50 border border-slate-200 p-2.5 font-medium focus:bg-white focus:border-schmitt-blue focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="reg-email" class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+                                <input type="email" id="reg-email" placeholder="academia@schmitt-elevadores.com"
+                                       class="w-full text-xs bg-slate-50 border border-slate-200 p-2.5 font-medium focus:bg-white focus:border-schmitt-blue focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-slate-50 border border-slate-200 space-y-4">
                         <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
                             <i data-lucide="sitemap" class="w-4 h-4 text-schmitt-blue"></i>
                             <span>Atribuição Organizacional / Equipa</span>
                         </h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                             <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Estrutura</label>
+                                <label for="reg-topo" class="block text-xs font-semibold text-slate-600 mb-1">Estrutura</label>
                                 <select id="reg-topo" onchange="onTopoSelectChange()" class="w-full text-xs bg-white border border-slate-200 p-2.5 font-bold text-schmitt-blue focus:outline-none"></select>
                             </div>
                             <div id="container-reg-delegacao">
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Delegação</label>
+                                <label for="reg-delegacao" class="block text-xs font-semibold text-slate-600 mb-1">Delegação</label>
                                 <select id="reg-delegacao" onchange="loadTiposForDelegacao()" class="w-full text-xs bg-white border border-slate-200 p-2.5 font-medium focus:outline-none">
                                     <option value="">Selecione ...</option>
                                 </select>
                             </div>
                             <div id="container-reg-tipo">
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Área / Departamento</label>
+                                <label for="reg-tipo" class="block text-xs font-semibold text-slate-600 mb-1">Área / Departamento</label>
                                 <select id="reg-tipo" onchange="loadEquipasForTipo(); loadFuncoesForDepartamento();" class="w-full text-xs bg-white border border-slate-200 p-2.5 font-medium focus:outline-none">
                                     <option value="">Selecione ...</option>
                                 </select>
                             </div>
                             <div id="container-reg-equipa">
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Equipa</label>
+                                <label for="reg-equipa" class="block text-xs font-semibold text-slate-600 mb-1">Equipa</label>
                                 <select id="reg-equipa" class="w-full text-xs bg-white border border-slate-200 p-2.5 font-bold text-schmitt-blue focus:outline-none">
                                     <option value="">Selecione...</option>
                                 </select>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nome do Colaborador</label>
-                            <input type="text" id="reg-nome" required placeholder="Nome completo" class="w-full text-xs bg-slate-50 border border-slate-200 p-2.5 font-medium focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Número Mecanográfico</label>
-                            <input type="number" id="reg-num-mec" placeholder="Ex: 201068" class="w-full text-xs bg-slate-50 border border-slate-200 p-2.5 font-medium focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
-                            <input type="email" id="reg-email" placeholder="email@schmitt-elevadores.com" class="w-full text-xs bg-slate-50 border border-slate-200 p-2.5 font-medium focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Função Atual</label>
-                            <select id="reg-funcao" class="w-full text-xs bg-slate-50 border border-slate-200 p-2.5 font-medium focus:outline-none"></select>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-1">
+                            <div>
+                                <label for="reg-funcao" class="block text-xs font-semibold text-slate-600 mb-1">Função Atual</label>
+                                <select id="reg-funcao" class="w-full text-xs bg-white border border-slate-200 p-2.5 font-medium focus:outline-none"></select>
+                            </div>
                         </div>
                     </div>
 
                     <div class="pt-2 flex justify-end">
-                        <button type="submit" class="px-5 py-2.5 bg-schmitt-blue text-white text-xs font-bold shadow hover:bg-schmitt-darkBlue transition flex items-center gap-2">
-                            <i data-lucide="save" class="w-4 h-4"></i><span>Guardar Colaborador</span>
+                        <button type="submit" id="btn-save-colaborador" class="px-5 py-2.5 bg-schmitt-blue text-white text-xs font-bold shadow hover:bg-schmitt-darkBlue transition flex items-center gap-2">
+                            <i data-lucide="save" class="w-4 h-4"></i><span id="btn-save-colaborador-label">Guardar Colaborador</span>
                         </button>
                     </div>
                 </form>
@@ -645,11 +957,6 @@
         </div>
     </div>
 
-    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-auto">
-        <p>© Schmitt + Sohn Elevadores — Dashboard de Matriz de Competências</p>
-    </footer>
-
-    <!-- Modal Genérico (Requisitos e Avaliação) -->
     <div id="level-modal" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center hidden">
         <div class="bg-white shadow-xl border border-slate-200 p-6 w-full max-w-sm space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -677,7 +984,7 @@
     </div>
 
     <script>
-        const NAV_GROUPS = ['colaboradores', 'matriz-competencias', 'desenvolvimento-competencias'];
+        const NAV_GROUPS = ['colaboradores', 'competencias', 'formacoes'];
         const ALL_TABS = ['dashboard', 'matrix', 'colab', 'formacoes', 'inserir-formacoes', 'matriz-formacoes', 'eval'];
         const LEGEND_ITEMS = [
             { lvl: 0, text: '<b>0:</b> Não possui', cls: 'bg-slate-50 border-slate-200 text-slate-700' },
@@ -688,27 +995,31 @@
         ];
         const TAB_META = {
             'tab-dashboard': { group: 'colaboradores', subtitle: 'Colaboradores • Dashboard', mobileLabel: 'Colaboradores • Dashboard' },
-            'tab-eval': { group: 'colaboradores', subtitle: 'Colaboradores • Registo de Colaboradores', mobileLabel: 'Colaboradores • Registo' },
-            'tab-matrix': { group: 'matriz-competencias', subtitle: 'Matriz de Competências • Matriz Requisitos', mobileLabel: 'Matriz • Requisitos' },
-            'tab-colab': { group: 'matriz-competencias', subtitle: 'Matriz de Competências • Competências/Equipa', mobileLabel: 'Matriz • Competências/Equipa' },
-            'tab-inserir-formacoes': { group: 'desenvolvimento-competencias', subtitle: 'Desenvolvimento Competências • Registo de Formações', mobileLabel: 'Desenvolvimento • Registo' },
-            'tab-formacoes': { group: 'desenvolvimento-competencias', subtitle: 'Desenvolvimento Competências • Consulta de Formações', mobileLabel: 'Desenvolvimento • Consulta' },
-            'tab-matriz-formacoes': { group: 'desenvolvimento-competencias', subtitle: 'Desenvolvimento Competências • Matriz de formações', mobileLabel: 'Desenvolvimento • Matriz Formações' }
+            'tab-eval': { group: 'colaboradores', subtitle: 'Colaboradores • Registo', mobileLabel: 'Colaboradores • Registo' },
+            'tab-matrix': { group: 'competencias', subtitle: 'Competências • Função', mobileLabel: 'Competências • Função' },
+            'tab-colab': { group: 'competencias', subtitle: 'Competências • Equipa', mobileLabel: 'Competências • Equipa' },
+            'tab-inserir-formacoes': { group: 'formacoes', subtitle: 'Formações • Registo', mobileLabel: 'Formações • Registo' },
+            'tab-formacoes': { group: 'formacoes', subtitle: 'Formações • Consulta', mobileLabel: 'Formações • Consulta' },
+            'tab-matriz-formacoes': { group: 'formacoes', subtitle: 'Formações • Perfil', mobileLabel: 'Formações • Perfil' }
         };
 
         let radarChart = null;
         let dashboardSearchMatches = [];
         let dashboardSearchActiveIndex = -1;
+        let selectedDashboardColabKey = null;
         let modalContext = null;
         let pendingCsvRows = [];
+        let editingColaboradorId = null;
 
         let dbData = {
             departamentos: [], categorias: [], competencias: [], funcoes: [],
             requisitos: [], colaboradores: [], avaliacoes: [], topo: [],
-            sede: [], delegacoes: [], equipas: [], formacoes_realizadas: []
+            sede: [], delegacoes: [], equipas: [], producao: [],
+            formacoes_realizadas: [], areas_formacao: [], formacoes: [], formacoes_funcoes: []
         };
 
         let dbIndex = {
+            colabByKey: new Map(),
             colabById: new Map(),
             colabByMec: new Map(),
             deptById: new Map(),
@@ -717,6 +1028,9 @@
             compById: new Map(),
             equipaById: new Map(),
             delegacaoById: new Map(),
+            areaFormacaoById: new Map(),
+            formacaoCatalogoById: new Map(),
+            funcoesByFormacao: new Map(),
             catsByDept: new Map(),
             compsByCat: new Map(),
             funcsByDept: new Map(),
@@ -729,6 +1043,52 @@
         const normText = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
         const escapeHtml = (v) => String(v ?? '').replace(/[&"'<>]/g, (c) => ({ '&': '&amp;', '"': '&quot;', "'": '&#39;', '<': '&lt;', '>': '&gt;' }[c]));
         const getColabMec = (c) => c ? String(c.num_mec ?? c.numero_mecanografico ?? c.mec ?? c.numMec ?? '').trim() : '';
+
+        function refreshIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        function getAreaLabel(a) {
+            if (!a) return 'Área N/D';
+            return String(a.designacao ?? a.nome ?? a.titulo ?? a.descricao ?? `Área #${a.id}`).trim();
+        }
+
+        function getColabKey(c, fallbackIdx = -1) {
+            if (!c) return '';
+            if (c.id !== null && c.id !== undefined && String(c.id).trim() !== '') {
+                return `id:${String(c.id).trim()}`;
+            }
+            const mec = getColabMec(c);
+            if (mec) return `mec:${mec}`;
+            const nome = String(c.nome ?? '').trim();
+            if (nome) return `nome:${nome}`;
+            return fallbackIdx >= 0 ? `idx:${fallbackIdx}` : '';
+        }
+
+        function resolveDashboardColab(keyOrId) {
+            if (keyOrId === null || keyOrId === undefined || String(keyOrId).trim() === '') return null;
+            const raw = String(keyOrId).trim();
+            if (dbIndex.colabByKey.has(raw)) return dbIndex.colabByKey.get(raw);
+            if (dbIndex.colabByKey.has(`id:${raw}`)) return dbIndex.colabByKey.get(`id:${raw}`);
+            if (dbIndex.colabById.has(raw)) return dbIndex.colabById.get(raw);
+            if (dbIndex.colabByMec.has(raw)) return dbIndex.colabByMec.get(raw);
+            return dbData.colaboradores.find((c, idx) =>
+                getColabKey(c, idx) === raw ||
+                String(c.id ?? '').trim() === raw ||
+                getColabMec(c) === raw
+            ) || null;
+        }
+
+        function getEquipaLabel(eqObj) {
+            if (!eqObj) return '';
+            const lider = eqObj.lider_nome;
+            if (lider != null && String(lider).trim() !== '') {
+                return String(lider).trim();
+            }
+            return 'Sem líder atribuído';
+        }
 
         function matchNumMec(val, targetStr, targetNum) {
             if (val === null || val === undefined) return false;
@@ -754,12 +1114,21 @@
             };
 
             dbIndex.colabById = byId(dbData.colaboradores);
+            dbIndex.colabByKey = new Map();
+            (dbData.colaboradores || []).forEach((c, idx) => {
+                const k = getColabKey(c, idx);
+                if (k) dbIndex.colabByKey.set(k, c);
+            });
+
             dbIndex.deptById = byId(dbData.departamentos);
             dbIndex.catById = byId(dbData.categorias);
             dbIndex.funcById = byId(dbData.funcoes);
             dbIndex.compById = byId(dbData.competencias);
             dbIndex.equipaById = byId(dbData.equipas);
             dbIndex.delegacaoById = byId(dbData.delegacoes);
+            dbIndex.areaFormacaoById = byId(dbData.areas_formacao);
+            dbIndex.formacaoCatalogoById = byId(dbData.formacoes);
+            dbIndex.funcoesByFormacao = groupBy(dbData.formacoes_funcoes, (x) => x.formacao_id);
 
             dbIndex.colabByMec = new Map();
             (dbData.colaboradores || []).forEach((c) => {
@@ -793,12 +1162,64 @@
             renderLegendCircles();
             initRadarChart();
             bindGlobalDismiss();
-            lucide.createIcons();
+            bindDashboardSearchSelection();
+            refreshIcons();
             fetchAllDataFromSupabase();
         };
 
+        function bindDashboardSearchSelection() {
+            const resultsEl = $('dash-colab-search-results');
+            if (!resultsEl) return;
+
+            resultsEl.addEventListener('pointerdown', (event) => {
+                const btn = event.target.closest('[data-colab-key]');
+                if (!btn) return;
+                event.preventDefault();
+                event.stopPropagation();
+                selectDashboardColabFromSearch(btn.getAttribute('data-colab-key'));
+            });
+
+            resultsEl.addEventListener('click', (event) => {
+                const btn = event.target.closest('[data-colab-key]');
+                if (!btn) return;
+                event.preventDefault();
+                event.stopPropagation();
+                selectDashboardColabFromSearch(btn.getAttribute('data-colab-key'));
+            });
+        }
+
+        function bindMenuHoverDismiss() {
+            const groups = document.querySelectorAll('#desktop-main-nav [data-nav-group]');
+            groups.forEach((grp) => {
+                const groupKey = grp.getAttribute('data-nav-group');
+                grp.addEventListener('mouseenter', () => {
+                    closeAllDesktopDropdowns();
+                    const dd = $(`dropdown-${groupKey}`);
+                    const btn = $(`top-group-${groupKey}`);
+                    if (dd) {
+                        dd.classList.remove('hidden');
+                        btn?.setAttribute('aria-expanded', 'true');
+                    }
+                });
+                grp.addEventListener('mouseleave', () => {
+                    const dd = $(`dropdown-${groupKey}`);
+                    const btn = $(`top-group-${groupKey}`);
+                    dd?.classList.add('hidden');
+                    btn?.setAttribute('aria-expanded', 'false');
+                    if (document.activeElement && grp.contains(document.activeElement)) {
+                        document.activeElement.blur();
+                    }
+                });
+            });
+
+            $('desktop-main-nav')?.addEventListener('mouseleave', () => {
+                closeAllDesktopDropdowns();
+            });
+        }
+
         function bindGlobalDismiss() {
-            document.addEventListener('click', (event) => {
+            bindMenuHoverDismiss();
+            document.addEventListener('pointerdown', (event) => {
                 const nav = $('desktop-main-nav');
                 if (nav && !nav.contains(event.target)) closeAllDesktopDropdowns();
 
@@ -867,7 +1288,11 @@
                 dbData.sede = data.sede || [];
                 dbData.delegacoes = data.delegacoes || [];
                 dbData.equipas = data.equipas || [];
+                dbData.producao = data.producao || [];
                 dbData.formacoes_realizadas = data.formacoes_realizadas || [];
+                dbData.areas_formacao = data.areas_formacao || [];
+                dbData.formacoes = data.formacoes || [];
+                dbData.formacoes_funcoes = data.formacoes_funcoes || [];
 
                 rebuildIndexes();
                 renderAllUI();
@@ -904,11 +1329,41 @@
                     dbData.avaliacoes.push(row || { id: Date.now(), ...payload });
                 }
             } else if (tabela === 'colaboradores') {
-                dbData.colaboradores.push(row || { id: Date.now(), ...payload });
+                const record = row || { id: id ?? Date.now(), ...payload };
+                if (acao === 'update' && (id != null || record.id != null)) {
+                    const targetId = String(id ?? record.id);
+                    const idx = dbData.colaboradores.findIndex((c) => String(c.id) === targetId);
+                    if (idx >= 0) {
+                        dbData.colaboradores[idx] = { ...dbData.colaboradores[idx], ...payload, ...(row || {}) };
+                    } else {
+                        dbData.colaboradores.push(record);
+                    }
+                } else {
+                    dbData.colaboradores.push(record);
+                }
             } else if (tabela === 'equipas') {
                 dbData.equipas.push(row || { id: Date.now(), ...payload });
             } else if (tabela === 'formacoes_realizadas') {
                 dbData.formacoes_realizadas.push(row || { id: Date.now(), ...payload });
+            } else if (tabela === 'formacoes') {
+                const record = row || { id: id ?? Date.now(), ...payload };
+                if (acao === 'update' && (id != null || record.id != null)) {
+                    const targetId = String(id ?? record.id);
+                    const idx = dbData.formacoes.findIndex((f) => String(f.id) === targetId);
+                    if (idx >= 0) {
+                        dbData.formacoes[idx] = { ...dbData.formacoes[idx], ...payload, ...(row || {}) };
+                    } else {
+                        dbData.formacoes.push(record);
+                    }
+                } else {
+                    dbData.formacoes.push(record);
+                }
+            } else if (tabela === 'formacoes_funcoes') {
+                if (acao === 'delete' && id != null) {
+                    dbData.formacoes_funcoes = dbData.formacoes_funcoes.filter((ff) => String(ff.id) !== String(id));
+                } else if (acao === 'insert') {
+                    dbData.formacoes_funcoes.push(row || { id: Date.now(), ...payload });
+                }
             }
             rebuildIndexes();
         }
@@ -919,6 +1374,445 @@
             renderMatrixTable();
             initColabOrgFilters();
             populateRegistoFormDropdowns();
+            populateCatalogFormacoesUI();
+        }
+
+        const TIPO_FORMACAO_META = {
+            inicial: { label: 'Inicial', badgeCls: 'bg-sky-100 text-sky-800 border border-sky-200' },
+            reciclagem: { label: 'Reciclagem', badgeCls: 'bg-amber-100 text-amber-800 border border-amber-200' },
+            avancada: { label: 'Avançada', badgeCls: 'bg-purple-100 text-purple-800 border border-purple-200' }
+        };
+
+        function getTipoFormacaoBadge(tipoRaw) {
+            const key = normText(tipoRaw || 'inicial');
+            const meta = TIPO_FORMACAO_META[key] || { label: tipoRaw || 'Inicial', badgeCls: 'bg-slate-100 text-slate-700 border border-slate-200' };
+            return `<span class="px-2 py-0.5 font-bold text-[11px] inline-block ${meta.badgeCls}">${escapeHtml(meta.label)}</span>`;
+        }
+
+        function getFormacaoFuncaoIds(formacaoItem) {
+            if (!formacaoItem) return [];
+            const linked = (dbIndex.funcoesByFormacao.get(String(formacaoItem.id)) || [])
+                .map((row) => String(row.funcao_id))
+                .filter(Boolean);
+            if (linked.length > 0) return Array.from(new Set(linked));
+            if (formacaoItem.funcao_id != null && String(formacaoItem.funcao_id).trim() !== '') {
+                return [String(formacaoItem.funcao_id)];
+            }
+            return [];
+        }
+
+        function getSelectedCatalogFuncaoIds() {
+            const container = $('cat-formacao-funcoes-list');
+            if (!container) return [];
+            return Array.from(container.querySelectorAll('input[name="cat-funcao-cb"]:checked'))
+                .map((cb) => cb.value)
+                .filter(Boolean);
+        }
+
+        function toggleAllCatalogFuncoes(checked) {
+            const container = $('cat-formacao-funcoes-list');
+            if (!container) return;
+            container.querySelectorAll('input[name="cat-funcao-cb"]').forEach((cb) => {
+                cb.checked = Boolean(checked);
+            });
+        }
+
+        function populateCatalogFormacoesUI() {
+            const sortedDepts = [...(dbData.departamentos || [])].sort((a, b) =>
+                String(a.nome || '').localeCompare(String(b.nome || ''))
+            );
+            const sortedAreas = [...(dbData.areas_formacao || [])].sort((a, b) =>
+                getAreaLabel(a).localeCompare(getAreaLabel(b))
+            );
+
+            const formDept = $('cat-formacao-dept');
+            if (formDept) {
+                const curDept = formDept.value;
+                formDept.innerHTML = '<option value="">Selecione o departamento...</option>' +
+                    sortedDepts.map((d) => `<option value="${escapeHtml(String(d.id))}">${escapeHtml(d.nome)}</option>`).join('');
+                if (curDept && sortedDepts.some((d) => String(d.id) === String(curDept))) {
+                    formDept.value = String(curDept);
+                } else if (sortedDepts.length > 0 && !curDept) {
+                    formDept.value = String(sortedDepts[0].id);
+                }
+            }
+
+            const formArea = $('cat-formacao-area');
+            if (formArea) {
+                const curArea = formArea.value;
+                formArea.innerHTML = '<option value="">Selecione a área de formação...</option>' +
+                    sortedAreas.map((a) => `<option value="${escapeHtml(String(a.id))}">${escapeHtml(getAreaLabel(a))}</option>`).join('');
+                if (curArea && sortedAreas.some((a) => String(a.id) === String(curArea))) {
+                    formArea.value = String(curArea);
+                }
+            }
+
+            onCatalogDeptChange();
+
+            const filterDept = $('cat-filter-dept');
+            if (filterDept) {
+                const curFDept = filterDept.value;
+                filterDept.innerHTML = '<option value="">Todos os Departamentos</option>' +
+                    sortedDepts.map((d) => `<option value="${escapeHtml(String(d.id))}">${escapeHtml(d.nome)}</option>`).join('');
+                if (curFDept && sortedDepts.some((d) => String(d.id) === String(curFDept))) {
+                    filterDept.value = String(curFDept);
+                }
+            }
+
+            const filterArea = $('cat-filter-area');
+            if (filterArea) {
+                const curFArea = filterArea.value;
+                filterArea.innerHTML = '<option value="">Todas as Áreas</option>' +
+                    sortedAreas.map((a) => `<option value="${escapeHtml(String(a.id))}">${escapeHtml(getAreaLabel(a))}</option>`).join('');
+                if (curFArea && sortedAreas.some((a) => String(a.id) === String(curFArea))) {
+                    filterArea.value = String(curFArea);
+                }
+            }
+
+            onCatalogFilterDeptChange();
+        }
+
+        function getFuncoesByDepartamentoSorted(deptId) {
+            if (!deptId) return [];
+            const list = [...(dbIndex.funcsByDept.get(String(deptId)) || [])];
+            list.sort((a, b) => {
+                const ca = Number(a.codigo_cargo ?? Number.MAX_SAFE_INTEGER);
+                const cb = Number(b.codigo_cargo ?? Number.MAX_SAFE_INTEGER);
+                if (ca !== cb) return ca - cb;
+                return String(a.designacao || '').localeCompare(String(b.designacao || ''));
+            });
+            return list;
+        }
+
+        function onCatalogDeptChange(preserveFuncIds = null) {
+            const deptId = $('cat-formacao-dept')?.value || '';
+            const container = $('cat-formacao-funcoes-list');
+            if (!container) return;
+
+            const selectedSet = new Set(
+                (Array.isArray(preserveFuncIds) ? preserveFuncIds : (preserveFuncIds != null ? [preserveFuncIds] : getSelectedCatalogFuncaoIds()))
+                    .map((id) => String(id))
+            );
+
+            if (!deptId) {
+                container.innerHTML = '<span class="text-xs text-slate-400">Selecione primeiro o departamento...</span>';
+                return;
+            }
+
+            const funcoesDept = getFuncoesByDepartamentoSorted(deptId);
+            if (funcoesDept.length === 0) {
+                container.innerHTML = '<span class="text-xs text-amber-700">Sem funções registadas neste departamento.</span>';
+                return;
+            }
+
+            container.innerHTML = funcoesDept.map((f) => {
+                const fid = String(f.id);
+                const checkedAttr = selectedSet.has(fid) ? 'checked' : '';
+                return `
+                    <label class="flex items-center gap-2 p-2 bg-slate-50 hover:bg-sky-50/70 border border-slate-200 cursor-pointer select-none text-xs">
+                        <input type="checkbox" name="cat-funcao-cb" value="${escapeHtml(fid)}" ${checkedAttr}
+                               class="w-4 h-4 text-schmitt-blue border-slate-300 focus:ring-0 shrink-0">
+                        <span class="font-medium text-slate-800 truncate" title="${escapeHtml(f.designacao)}">${escapeHtml(f.designacao)}</span>
+                    </label>
+                `;
+            }).join('');
+        }
+
+        function onCatalogFilterDeptChange(preserveFuncId = null) {
+            const deptId = $('cat-filter-dept')?.value || '';
+            const filterFunc = $('cat-filter-funcao');
+            if (!filterFunc) return;
+
+            const targetFunc = preserveFuncId ?? filterFunc.value;
+            const funcoesList = deptId
+                ? getFuncoesByDepartamentoSorted(deptId)
+                : [...(dbData.funcoes || [])].sort((a, b) =>
+                    String(a.designacao || '').localeCompare(String(b.designacao || ''))
+                );
+
+            filterFunc.innerHTML = '<option value="">Todas as Funções</option>' +
+                funcoesList.map((f) => `<option value="${escapeHtml(String(f.id))}">${escapeHtml(f.designacao)}</option>`).join('');
+
+            if (targetFunc && funcoesList.some((f) => String(f.id) === String(targetFunc))) {
+                filterFunc.value = String(targetFunc);
+            } else {
+                filterFunc.value = '';
+            }
+
+            renderCatalogFormacoesTable();
+        }
+
+        function resetCatalogFilters() {
+            if ($('cat-filter-dept')) $('cat-filter-dept').value = '';
+            if ($('cat-filter-area')) $('cat-filter-area').value = '';
+            if ($('cat-filter-tipo')) $('cat-filter-tipo').value = '';
+            if ($('cat-filter-estado')) $('cat-filter-estado').value = 'ALL';
+            if ($('cat-filter-search')) $('cat-filter-search').value = '';
+            onCatalogFilterDeptChange('');
+        }
+
+        function prepareNewCatalogFormacao() {
+            if ($('cat-formacao-id')) $('cat-formacao-id').value = '';
+            if ($('cat-formacao-designacao')) $('cat-formacao-designacao').value = '';
+            if ($('cat-formacao-horas')) $('cat-formacao-horas').value = '';
+            if ($('cat-formacao-validade')) $('cat-formacao-validade').value = '';
+            if ($('cat-formacao-ativo')) $('cat-formacao-ativo').checked = true;
+            if ($('cat-formacao-area')) $('cat-formacao-area').value = '';
+            if ($('cat-formacao-tipo')) $('cat-formacao-tipo').value = 'inicial';
+
+            const badge = $('cat-formacao-mode-badge');
+            const btnLabel = $('btn-save-cat-formacao-label');
+            if (badge) {
+                badge.className = 'text-xs font-bold text-schmitt-blue flex items-center gap-2';
+                badge.innerHTML = '<i data-lucide="file-plus" class="w-4 h-4"></i><span>Modo: Nova Formação no Catálogo</span>';
+            }
+            if (btnLabel) btnLabel.textContent = 'Guardar';
+
+            onCatalogDeptChange([]);
+            refreshIcons();
+        }
+
+        function startEditCatalogFormacao(formacaoId) {
+            const item = dbIndex.formacaoCatalogoById.get(String(formacaoId))
+                || (dbData.formacoes || []).find((f) => String(f.id) === String(formacaoId));
+            if (!item) return;
+
+            const funcIds = getFormacaoFuncaoIds(item);
+
+            if ($('cat-formacao-id')) $('cat-formacao-id').value = String(item.id);
+            if ($('cat-formacao-dept')) $('cat-formacao-dept').value = item.departamento_id != null ? String(item.departamento_id) : '';
+            onCatalogDeptChange(funcIds);
+
+            if ($('cat-formacao-area')) $('cat-formacao-area').value = item.area_id != null ? String(item.area_id) : '';
+            if ($('cat-formacao-tipo')) $('cat-formacao-tipo').value = item.tipo_formacao || 'inicial';
+            if ($('cat-formacao-designacao')) $('cat-formacao-designacao').value = item.designacao || '';
+            if ($('cat-formacao-horas')) $('cat-formacao-horas').value = item.num_horas ?? '';
+            if ($('cat-formacao-validade')) $('cat-formacao-validade').value = item.validade_anos ?? '';
+            if ($('cat-formacao-ativo')) $('cat-formacao-ativo').checked = Boolean(item.ativo);
+
+            const badge = $('cat-formacao-mode-badge');
+            const btnLabel = $('btn-save-cat-formacao-label');
+            if (badge) {
+                badge.className = 'text-xs font-bold text-amber-700 flex items-center gap-2';
+                badge.innerHTML = `<i data-lucide="edit-3" class="w-4 h-4"></i><span>Modo: Alterar Formação (#${escapeHtml(String(item.id))})</span>`;
+            }
+            if (btnLabel) btnLabel.textContent = 'Atualizar';
+
+            const feedback = $('cat-formacao-feedback');
+            if (feedback) {
+                feedback.className = 'p-3 text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200 block';
+                feedback.innerText = `A editar "${item.designacao}". Altere os campos e clique em Atualizar.`;
+            }
+
+            refreshIcons();
+            $('form-catalogo-formacao')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        async function syncFormacaoFuncoesLinks(formacaoId, selectedFuncIds) {
+            const desiredSet = new Set(selectedFuncIds.map((id) => String(id)));
+            const existingLinks = (dbData.formacoes_funcoes || []).filter(
+                (row) => String(row.formacao_id) === String(formacaoId)
+            );
+
+            for (const link of existingLinks) {
+                if (!desiredSet.has(String(link.funcao_id))) {
+                    await mutateDatabase('formacoes_funcoes', 'delete', null, link.id);
+                    applyLocalMutation('formacoes_funcoes', 'delete', null, link.id);
+                }
+            }
+
+            const remainingSet = new Set(
+                (dbData.formacoes_funcoes || [])
+                    .filter((row) => String(row.formacao_id) === String(formacaoId))
+                    .map((row) => String(row.funcao_id))
+            );
+
+            const parsedFormacaoId = Number.isNaN(Number(formacaoId)) ? formacaoId : parseInt(formacaoId, 10);
+            for (const fIdStr of desiredSet) {
+                if (!remainingSet.has(fIdStr)) {
+                    const parsedFuncId = Number.isNaN(Number(fIdStr)) ? fIdStr : parseInt(fIdStr, 10);
+                    const linkPayload = { formacao_id: parsedFormacaoId, funcao_id: parsedFuncId };
+                    const linkRes = await mutateDatabase('formacoes_funcoes', 'insert', linkPayload);
+                    applyLocalMutation('formacoes_funcoes', 'insert', linkPayload, null, linkRes);
+                }
+            }
+        }
+
+        async function handleSaveCatalogFormacao(event) {
+            event.preventDefault();
+            const feedback = $('cat-formacao-feedback');
+            const btn = $('btn-save-cat-formacao');
+
+            const existingIdRaw = ($('cat-formacao-id')?.value || '').trim();
+            const deptRaw = $('cat-formacao-dept')?.value || '';
+            const selectedFuncRaws = getSelectedCatalogFuncaoIds();
+            const areaRaw = $('cat-formacao-area')?.value || '';
+            const tipoFormacao = ($('cat-formacao-tipo')?.value || 'inicial').trim();
+            const designacao = ($('cat-formacao-designacao')?.value || '').trim();
+            const horasRaw = ($('cat-formacao-horas')?.value || '').trim().replace(',', '.');
+            const validadeRaw = ($('cat-formacao-validade')?.value || '').trim();
+            const ativo = Boolean($('cat-formacao-ativo')?.checked);
+
+            const numHoras = parseFloat(horasRaw);
+            const validadeAnos = validadeRaw !== '' ? parseInt(validadeRaw, 10) : null;
+
+            const deptId = Number.isNaN(Number(deptRaw)) ? deptRaw : parseInt(deptRaw, 10);
+            const primaryFuncRaw = selectedFuncRaws[0] || '';
+            const primaryFuncaoId = primaryFuncRaw !== '' ? (Number.isNaN(Number(primaryFuncRaw)) ? primaryFuncRaw : parseInt(primaryFuncRaw, 10)) : null;
+            const areaId = Number.isNaN(Number(areaRaw)) ? areaRaw : parseInt(areaRaw, 10);
+
+            if (!deptRaw || selectedFuncRaws.length === 0 || !areaRaw || !designacao || Number.isNaN(numHoras) || numHoras < 0) {
+                if (feedback) {
+                    feedback.className = 'p-3 text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 block';
+                    feedback.innerText = 'Preencha Departamento, selecione pelo menos uma Função, Área de Formação, Nível, Designação e Nº de Horas.';
+                }
+                return;
+            }
+
+            const invalidFunc = selectedFuncRaws.find((fId) => {
+                const funcObj = dbIndex.funcById.get(String(fId));
+                return funcObj && funcObj.departamento_id != null && String(funcObj.departamento_id) !== String(deptRaw);
+            });
+            if (invalidFunc) {
+                if (feedback) {
+                    feedback.className = 'p-3 text-xs font-semibold bg-red-50 text-red-800 border border-red-200 block';
+                    feedback.innerText = 'Uma ou mais funções selecionadas não pertencem ao departamento escolhido.';
+                }
+                return;
+            }
+
+            const payload = {
+                area_id: areaId,
+                designacao,
+                num_horas: numHoras,
+                departamento_id: deptId,
+                funcao_id: primaryFuncaoId,
+                tipo_formacao: tipoFormacao,
+                validade_anos: (validadeAnos !== null && !Number.isNaN(validadeAnos)) ? validadeAnos : null,
+                ativo
+            };
+
+            const acao = existingIdRaw !== '' ? 'update' : 'insert';
+            const targetId = existingIdRaw !== '' ? (Number.isNaN(Number(existingIdRaw)) ? existingIdRaw : parseInt(existingIdRaw, 10)) : null;
+
+            try {
+                if (btn) btn.disabled = true;
+                const res = await mutateDatabase('formacoes', acao, payload, targetId);
+                const savedId = res?.row?.id ?? res?.data?.id ?? targetId;
+                applyLocalMutation('formacoes', acao, payload, targetId, res);
+
+                if (savedId != null) {
+                    await syncFormacaoFuncoesLinks(savedId, selectedFuncRaws);
+                }
+
+                renderCatalogFormacoesTable();
+                renderDashboard();
+                prepareNewCatalogFormacao();
+
+                if (feedback) {
+                    feedback.className = 'p-3 text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 block';
+                    feedback.innerText = acao === 'update'
+                        ? `Formação "${designacao}" atualizada com sucesso (${selectedFuncRaws.length} função(ões) associada(s))!`
+                        : `Formação "${designacao}" inserida no catálogo com sucesso (${selectedFuncRaws.length} função(ões) associada(s))!`;
+                }
+            } catch (err) {
+                if (feedback) {
+                    feedback.className = 'p-3 text-xs font-semibold bg-red-50 text-red-800 border border-red-200 block';
+                    feedback.innerText = 'Erro ao guardar formação no catálogo: ' + err.message;
+                }
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function renderCatalogFormacoesTable() {
+            const tbody = $('cat-formacoes-tbody');
+            if (!tbody) return;
+
+            const deptFilter = $('cat-filter-dept')?.value || '';
+            const funcFilter = $('cat-filter-funcao')?.value || '';
+            const areaFilter = $('cat-filter-area')?.value || '';
+            const tipoFilter = $('cat-filter-tipo')?.value || '';
+            const estadoFilter = $('cat-filter-estado')?.value || 'ALL';
+            const searchQuery = normText($('cat-filter-search')?.value || '');
+
+            const filtered = (dbData.formacoes || [])
+                .filter((item) => {
+                    const itemFuncIds = getFormacaoFuncaoIds(item);
+                    if (deptFilter && String(item.departamento_id) !== String(deptFilter)) return false;
+                    if (funcFilter && !itemFuncIds.includes(String(funcFilter))) return false;
+                    if (areaFilter && String(item.area_id) !== String(areaFilter)) return false;
+                    if (tipoFilter && normText(item.tipo_formacao || 'inicial') !== normText(tipoFilter)) return false;
+                    if (estadoFilter === 'ACTIVE' && !item.ativo) return false;
+                    if (estadoFilter === 'INACTIVE' && item.ativo) return false;
+
+                    if (searchQuery) {
+                        const deptNome = normText(dbIndex.deptById.get(String(item.departamento_id))?.nome || '');
+                        const funcsNomes = itemFuncIds
+                            .map((fid) => normText(dbIndex.funcById.get(String(fid))?.designacao || ''))
+                            .join(' ');
+                        const areaNome = normText(getAreaLabel(dbIndex.areaFormacaoById.get(String(item.area_id))));
+                        const tipoNome = normText(item.tipo_formacao || 'inicial');
+                        const desig = normText(item.designacao || '');
+                        const combined = `${deptNome} ${funcsNomes} ${areaNome} ${tipoNome} ${desig}`;
+                        if (!combined.includes(searchQuery)) return false;
+                    }
+                    return true;
+                })
+                .sort((a, b) => {
+                    const dA = dbIndex.deptById.get(String(a.departamento_id))?.nome || '';
+                    const dB = dbIndex.deptById.get(String(b.departamento_id))?.nome || '';
+                    const arA = getAreaLabel(dbIndex.areaFormacaoById.get(String(a.area_id)));
+                    const arB = getAreaLabel(dbIndex.areaFormacaoById.get(String(b.area_id)));
+                    return dA.localeCompare(dB) || arA.localeCompare(arB) || String(a.designacao || '').localeCompare(String(b.designacao || ''));
+                });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-400">Nenhuma formação encontrada para os filtros selecionados.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((item) => {
+                const deptObj = dbIndex.deptById.get(String(item.departamento_id));
+                const areaObj = dbIndex.areaFormacaoById.get(String(item.area_id));
+                const itemFuncIds = getFormacaoFuncaoIds(item);
+
+                const deptLabel = deptObj?.nome || (item.departamento_id != null ? `Dept #${item.departamento_id}` : '-');
+                const funcsBadgesHtml = itemFuncIds.length > 0
+                    ? `<div class="flex flex-wrap gap-1">${itemFuncIds.map((fid) => {
+                        const fObj = dbIndex.funcById.get(String(fid));
+                        const fName = fObj?.designacao || `Função #${fid}`;
+                        return `<span class="px-2 py-0.5 bg-sky-50 text-schmitt-blue border border-sky-200 font-semibold text-[11px]">${escapeHtml(fName)}</span>`;
+                    }).join('')}</div>`
+                    : '<span class="text-slate-400">-</span>';
+
+                const areaLabel = areaObj ? getAreaLabel(areaObj) : (item.area_id != null ? `Área #${item.area_id}` : '-');
+                const validadeLabel = (item.validade_anos !== null && item.validade_anos !== undefined && item.validade_anos !== '')
+                    ? `${escapeHtml(String(item.validade_anos))} ${Number(item.validade_anos) === 1 ? 'ano' : 'anos'}`
+                    : 'Sem validade';
+                const ativoBadge = item.ativo
+                    ? '<span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold text-[11px]">Ativo</span>'
+                    : '<span class="px-2 py-0.5 bg-slate-200 text-slate-600 font-bold text-[11px]">Inativo</span>';
+
+                return `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="p-3 font-medium text-slate-700">${escapeHtml(deptLabel)}</td>
+                        <td class="p-3">${funcsBadgesHtml}</td>
+                        <td class="p-3 text-slate-600">${escapeHtml(areaLabel)}</td>
+                        <td class="p-3 text-center">${getTipoFormacaoBadge(item.tipo_formacao)}</td>
+                        <td class="p-3 font-bold text-slate-800">${escapeHtml(item.designacao || '-')}</td>
+                        <td class="p-3 text-center font-semibold text-slate-700">${escapeHtml(String(item.num_horas ?? 0))} h</td>
+                        <td class="p-3 text-center text-slate-600">${validadeLabel}</td>
+                        <td class="p-3 text-center">${ativoBadge}</td>
+                        <td class="p-3 text-center">
+                            <button type="button" onclick="startEditCatalogFormacao('${escapeHtml(String(item.id))}')"
+                                    class="px-2.5 py-1 bg-slate-100 hover:bg-schmitt-blue hover:text-white text-slate-700 font-semibold text-[11px] border border-slate-200 transition">
+                                Alterar
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
         }
 
         function populateDropdownFilters() {
@@ -933,44 +1827,60 @@
             carregarCategoriasPorDepartamento(deptSelect.value);
         }
 
-        function setDashboardSelectedColabId(colabId) {
+        function setDashboardSelectedColab(colabOrKey) {
             const hiddenInput = $('dash-colab-select');
             const displayEl = $('dash-colab-display');
-            const colab = dbIndex.colabById.get(String(colabId));
+            const colab = (typeof colabOrKey === 'object' && colabOrKey !== null)
+                ? colabOrKey
+                : resolveDashboardColab(colabOrKey);
+
             if (colab) {
-                hiddenInput.value = String(colab.id);
+                const idx = dbData.colaboradores.indexOf(colab);
+                const key = getColabKey(colab, idx);
+                selectedDashboardColabKey = key;
+                if (hiddenInput) hiddenInput.value = key;
                 if (displayEl) displayEl.textContent = colab.nome || '—';
-            } else {
-                hiddenInput.value = '';
-                if (displayEl) displayEl.textContent = '—';
+                return colab;
             }
+
+            selectedDashboardColabKey = null;
+            if (hiddenInput) hiddenInput.value = '';
+            if (displayEl) displayEl.textContent = '—';
+            return null;
+        }
+
+        function getActiveDashboardColab() {
+            return resolveDashboardColab(selectedDashboardColabKey)
+                || resolveDashboardColab($('dash-colab-select')?.value);
         }
 
         function populateDashboardDropdowns() {
-            const currentColab = $('dash-colab-select')?.value || '';
-            const sortedColabs = [...dbData.colaboradores].sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || '')));
+            const sortedColabs = [...dbData.colaboradores].sort((a, b) =>
+                String(a.nome || '').localeCompare(String(b.nome || ''))
+            );
 
-            if (dbIndex.colabById.has(String(currentColab))) {
-                setDashboardSelectedColabId(currentColab);
+            const activeColab = getActiveDashboardColab();
+            if (activeColab) {
+                setDashboardSelectedColab(activeColab);
             } else if (sortedColabs.length > 0) {
-                setDashboardSelectedColabId(sortedColabs[0].id);
+                setDashboardSelectedColab(sortedColabs[0]);
             } else {
-                setDashboardSelectedColabId('');
+                setDashboardSelectedColab(null);
             }
 
             syncDashboardSearchInputWithSelectedColab();
-            updateDashboardRolesForSelectedColab();
+            updateDashboardRolesForSelectedColab(true);
         }
 
         function syncDashboardSearchInputWithSelectedColab() {
             const searchInput = $('dash-colab-search');
             const clearBtn = $('dash-colab-search-clear');
             const metaEl = $('dash-colab-search-meta');
-            const colab = dbIndex.colabById.get(String($('dash-colab-select')?.value || ''));
+            const colab = getActiveDashboardColab();
 
             if (colab) {
                 const mec = getColabMec(colab);
-                searchInput.value = mec ? `${colab.nome} (${mec})` : colab.nome;
+                if (searchInput) searchInput.value = mec ? `${colab.nome} (${mec})` : colab.nome;
                 clearBtn?.classList.remove('hidden');
                 if (metaEl) {
                     metaEl.innerHTML = mec
@@ -978,7 +1888,7 @@
                         : `Selecionado: <b class="text-slate-800">${escapeHtml(colab.nome)}</b>`;
                 }
             } else {
-                searchInput.value = '';
+                if (searchInput) searchInput.value = '';
                 clearBtn?.classList.add('hidden');
                 if (metaEl) metaEl.innerHTML = `Busca rápida por nome ou <span class="font-mono font-semibold text-slate-700">num_mec</span>`;
             }
@@ -991,8 +1901,18 @@
 
         function clearDashboardColabSearch() {
             const searchInput = $('dash-colab-search');
-            if (searchInput) { searchInput.value = ''; searchInput.focus(); }
+            if (searchInput) {
+                searchInput.value = '';
+                searchInput.focus();
+            }
             $('dash-colab-search-clear')?.classList.add('hidden');
+            renderDashboardSearchResults('');
+        }
+
+        function onDashboardColabSearchFocus() {
+            const searchInput = $('dash-colab-search');
+            if (!searchInput) return;
+            searchInput.select();
             renderDashboardSearchResults('');
         }
 
@@ -1009,10 +1929,11 @@
             const qNorm = normText(rawQuery);
             const qDigits = String(rawQuery || '').replace(/\D+/g, '');
 
-            const scored = dbData.colaboradores.map((colab) => {
+            const scored = dbData.colaboradores.map((colab, origIdx) => {
                 const nomeNorm = normText(colab.nome);
                 const mecStr = getColabMec(colab);
                 const mecNorm = normText(mecStr);
+                const colabKey = getColabKey(colab, origIdx);
                 let score = 0;
 
                 if (!qNorm && !qDigits) {
@@ -1028,13 +1949,13 @@
 
                     if (qNorm && mecNorm && mecNorm.includes(qNorm)) score += 40;
                 }
-                return { colab, mecStr, score };
+                return { colab, colabKey, mecStr, score };
             })
             .filter((item) => item.score > 0)
             .sort((a, b) => b.score - a.score || String(a.colab.nome || '').localeCompare(String(b.colab.nome || '')))
-            .slice(0, 12);
+            .slice(0, 15);
 
-            dashboardSearchMatches = scored.map((s) => s.colab);
+            dashboardSearchMatches = scored.map((s) => s.colabKey);
             dashboardSearchActiveIndex = scored.length > 0 ? 0 : -1;
 
             if (scored.length === 0) {
@@ -1050,13 +1971,13 @@
                 const activeCls = idx === dashboardSearchActiveIndex ? 'bg-sky-50' : 'hover:bg-slate-50';
 
                 return `
-                    <button type="button" data-search-idx="${idx}" onmousedown="selectDashboardColabFromSearch(${item.colab.id})"
+                    <button type="button" data-search-idx="${idx}" data-colab-key="${escapeHtml(item.colabKey)}"
                             class="w-full text-left px-3 py-2.5 flex items-center justify-between gap-3 transition ${activeCls}">
-                        <div class="min-w-0">
+                        <div class="min-w-0 pointer-events-none">
                             <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(item.colab.nome)}</div>
                             ${subInfo ? `<div class="text-[11px] text-slate-500 truncate">${escapeHtml(subInfo)}</div>` : ''}
                         </div>
-                        <span class="text-[11px] font-mono font-bold px-2 py-0.5 bg-slate-100 text-schmitt-blue border border-slate-200 shrink-0">
+                        <span class="pointer-events-none text-[11px] font-mono font-bold px-2 py-0.5 bg-slate-100 text-schmitt-blue border border-slate-200 shrink-0">
                             ${item.mecStr ? `#${escapeHtml(item.mecStr)}` : 'S/ Nº Mec'}
                         </span>
                     </button>
@@ -1090,24 +2011,26 @@
                 }
             } else if (event.key === 'Enter' && isOpen && dashboardSearchMatches.length > 0) {
                 event.preventDefault();
-                const chosen = dashboardSearchMatches[Math.max(0, dashboardSearchActiveIndex)];
-                if (chosen) selectDashboardColabFromSearch(chosen.id);
+                const chosenKey = dashboardSearchMatches[Math.max(0, dashboardSearchActiveIndex)];
+                if (chosenKey) selectDashboardColabFromSearch(chosenKey);
             } else if (event.key === 'Escape') {
                 hideDashboardSearchResults();
             }
         }
 
-        function selectDashboardColabFromSearch(colabId) {
-            setDashboardSelectedColabId(colabId);
+        function selectDashboardColabFromSearch(colabKey) {
+            const colab = setDashboardSelectedColab(colabKey);
+            if (!colab) return;
             hideDashboardSearchResults();
             syncDashboardSearchInputWithSelectedColab();
-            updateDashboardRolesForSelectedColab();
+            updateDashboardRolesForSelectedColab(true);
         }
 
-        function updateDashboardRolesForSelectedColab() {
+        function updateDashboardRolesForSelectedColab(forceColabRole = false) {
             const roleSelect = $('dash-target-role-select');
+            if (!roleSelect) return;
             const currentRole = roleSelect.value;
-            const activeColab = dbIndex.colabById.get(String($('dash-colab-select')?.value || ''));
+            const activeColab = getActiveDashboardColab();
             const deptId = activeColab ? activeColab.departamento_id : null;
 
             const roleInfoEl = $('dash-colab-role-dept');
@@ -1117,13 +2040,13 @@
                 roleInfoEl.innerText = `${funcaoObj.designacao} • ${deptObj.nome}`;
             }
 
-            const validRoles = deptId ? (dbIndex.funcsByDept.get(String(deptId)) || []) : dbData.funcoes;
-            roleSelect.innerHTML = validRoles.map((f) => `<option value="${f.id}">${escapeHtml(f.designacao)}</option>`).join('');
+            const validRoles = deptId ? (dbIndex.funcsByDept.get(String(deptId)) || dbData.funcoes) : dbData.funcoes;
+            roleSelect.innerHTML = validRoles.map((f) => `<option value="${escapeHtml(String(f.id))}">${escapeHtml(f.designacao)}</option>`).join('');
 
-            if (currentRole && validRoles.some((f) => String(f.id) === String(currentRole))) {
+            if (!forceColabRole && currentRole && validRoles.some((f) => String(f.id) === String(currentRole))) {
                 roleSelect.value = currentRole;
             } else if (activeColab?.funcao_atual_id && validRoles.some((f) => String(f.id) === String(activeColab.funcao_atual_id))) {
-                roleSelect.value = activeColab.funcao_atual_id;
+                roleSelect.value = String(activeColab.funcao_atual_id);
             } else if (roleSelect.options.length > 0) {
                 roleSelect.selectedIndex = 0;
             }
@@ -1154,6 +2077,7 @@
         }
 
         function initRadarChart() {
+            if (!window.Chart) return;
             const ctx = $('radarChart').getContext('2d');
             radarChart = new Chart(ctx, {
                 type: 'radar',
@@ -1169,9 +2093,9 @@
         }
 
         function renderDashboard() {
-            const colab = dbIndex.colabById.get(String($('dash-colab-select')?.value || ''));
-            const funcaoId = $('dash-target-role-select').value;
-            if (!colab || !funcaoId) return;
+            const colab = getActiveDashboardColab();
+            const funcaoId = $('dash-target-role-select')?.value;
+            if (!colab) return;
 
             const deptCategorias = dbIndex.catsByDept.get(String(colab.departamento_id)) || [];
             const gaps = [];
@@ -1186,7 +2110,7 @@
                 let sumReq = 0;
 
                 catComps.forEach((comp) => {
-                    const reqLvl = dbIndex.reqMap.get(`${funcaoId}:${comp.id}`)?.nivel_requerido || 0;
+                    const reqLvl = funcaoId ? (dbIndex.reqMap.get(`${funcaoId}:${comp.id}`)?.nivel_requerido || 0) : 0;
                     const currLvl = dbIndex.evalMap.get(`${colab.id}:${comp.id}`)?.nivel_atual || 0;
                     sumReq += reqLvl;
                     sumCurr += currLvl;
@@ -1224,6 +2148,93 @@
                 radarChart.data.datasets[1].data = catRequired;
                 radarChart.update();
             }
+
+            renderDashboardRoleFormacoes(colab, funcaoId);
+        }
+
+        function renderDashboardRoleFormacoes(colab, targetFuncaoId) {
+            const tbody = $('dash-role-formacoes-tbody');
+            const subtitle = $('dash-role-formacoes-subtitle');
+            const countBadge = $('dash-role-formacoes-count');
+            if (!tbody || !colab) return;
+
+            const deptId = colab.departamento_id != null ? String(colab.departamento_id) : '';
+            const funcaoId = targetFuncaoId ? String(targetFuncaoId) : (colab.funcao_atual_id != null ? String(colab.funcao_atual_id) : '');
+
+            const deptObj = deptId ? dbIndex.deptById.get(deptId) : null;
+            const funcaoObj = funcaoId ? dbIndex.funcById.get(funcaoId) : null;
+
+            if (subtitle) {
+                const deptLabel = deptObj?.nome || 'Departamento N/D';
+                const funcLabel = funcaoObj?.designacao || 'Função N/D';
+                subtitle.innerHTML = `Formações associadas ao departamento <b class="text-slate-700">${escapeHtml(deptLabel)}</b> e função <b class="text-schmitt-blue">${escapeHtml(funcLabel)}</b>.`;
+            }
+
+            const matchedFormacoes = (dbData.formacoes || []).filter((item) => {
+                if (!item.ativo) return false;
+                if (deptId && item.departamento_id != null && String(item.departamento_id) !== deptId) {
+                    return false;
+                }
+                const funcIds = getFormacaoFuncaoIds(item);
+                if (funcaoId) {
+                    if (funcIds.length > 0) {
+                        return funcIds.includes(funcaoId);
+                    }
+                    return item.funcao_id == null || String(item.funcao_id) === funcaoId;
+                }
+                return true;
+            }).sort((a, b) => {
+                const areaA = getAreaLabel(dbIndex.areaFormacaoById.get(String(a.area_id)));
+                const areaB = getAreaLabel(dbIndex.areaFormacaoById.get(String(b.area_id)));
+                return areaA.localeCompare(areaB) || String(a.designacao || '').localeCompare(String(b.designacao || ''));
+            });
+
+            if (countBadge) {
+                countBadge.textContent = `${matchedFormacoes.length} ${matchedFormacoes.length === 1 ? 'formação' : 'formações'}`;
+            }
+
+            if (matchedFormacoes.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">Não existem formações ativas associadas a este departamento e função.</td></tr>`;
+                return;
+            }
+
+            const mec = getColabMec(colab);
+            const mecNum = Number(mec);
+            const realizadasColab = mec
+                ? (dbIndex.formacoesByMec.get(!Number.isNaN(mecNum) ? String(mecNum) : mec) || dbData.formacoes_realizadas.filter((r) => {
+                    const rMec = r.num_mec ?? r.numero_mecanografico ?? r.mec ?? r.numMec;
+                    return matchNumMec(rMec, mec, mecNum);
+                }))
+                : [];
+
+            tbody.innerHTML = matchedFormacoes.map((item) => {
+                const areaObj = dbIndex.areaFormacaoById.get(String(item.area_id));
+                const areaLabel = areaObj ? getAreaLabel(areaObj) : (item.area_id != null ? `Área #${item.area_id}` : '-');
+                const validadeLabel = (item.validade_anos !== null && item.validade_anos !== undefined && item.validade_anos !== '')
+                    ? `${escapeHtml(String(item.validade_anos))} ${Number(item.validade_anos) === 1 ? 'ano' : 'anos'}`
+                    : 'Sem validade';
+
+                const targetDesigNorm = normText(item.designacao || '');
+                const feita = realizadasColab.some((r) => {
+                    const doneTitle = normText(r.formacao || r.designacao || r.curso || r.titulo || '');
+                    return doneTitle && targetDesigNorm && (doneTitle === targetDesigNorm || doneTitle.includes(targetDesigNorm) || targetDesigNorm.includes(doneTitle));
+                });
+
+                const statusBadge = feita
+                    ? '<span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold text-[11px]">Realizada</span>'
+                    : '<span class="px-2 py-0.5 bg-amber-100 text-amber-800 font-bold text-[11px]">Por realizar</span>';
+
+                return `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="p-3 text-slate-600 font-medium">${escapeHtml(areaLabel)}</td>
+                        <td class="p-3 font-bold text-slate-800">${escapeHtml(item.designacao || '-')}</td>
+                        <td class="p-3 text-center">${getTipoFormacaoBadge(item.tipo_formacao)}</td>
+                        <td class="p-3 text-center font-semibold text-slate-700">${escapeHtml(String(item.num_horas ?? 0))} h</td>
+                        <td class="p-3 text-center text-slate-600">${validadeLabel}</td>
+                        <td class="p-3 text-center">${statusBadge}</td>
+                    </tr>
+                `;
+            }).join('');
         }
 
         function renderMatrixTable() {
@@ -1270,7 +2281,7 @@
                         <td class="p-3 font-semibold text-slate-800">${escapeHtml(c.nome)}</td>
                         ${activeRoles.map((role) => {
                             const lvl = dbIndex.reqMap.get(`${role.id}:${c.id}`)?.nivel_requerido || 0;
-                            return `<td class="p-3 text-center cursor-pointer hover:bg-blue-50/50 transition group" onclick="openRequirementModal(${role.id}, ${c.id}, ${lvl})" title="Clique para editar nível requerido">
+                            return `<td class="p-3 text-center cursor-pointer hover:bg-blue-50/50 transition group" onclick="openRequirementModal('${escapeHtml(String(role.id))}', '${escapeHtml(String(c.id))}', ${lvl})" title="Clique para editar nível requerido">
                                 <div class="relative">${getLevelBadge(lvl)}<span class="absolute -top-1 -right-1 opacity-0 group-hover:opacity-100 text-[10px] text-schmitt-blue font-bold">✎</span></div>
                             </td>`;
                         }).join('')}
@@ -1295,14 +2306,14 @@
         function buildEquipaOptionsHtml(delegacaoId, deptId) {
             const eqList = dbData.equipas
                 .filter((e) => String(e.departamento_id) === String(deptId) && e.delegacao_id != null && String(e.delegacao_id) === String(delegacaoId))
-                .sort((a, b) => Number(a.numero_equipa) - Number(b.numero_equipa));
+                .sort((a, b) => getEquipaLabel(a).localeCompare(getEquipaLabel(b)) || Number(a.numero_equipa) - Number(b.numero_equipa));
 
             if (eqList.length === 0) {
-                return '<option value="">Selecione a Equipa (1 a 10)...</option>' +
-                    Array.from({ length: 10 }, (_, i) => `<option value="num:${i + 1}">Equipa ${i + 1}</option>`).join('');
+                return '<option value="">Selecione...</option>' +
+                    Array.from({ length: 10 }, (_, i) => `<option value="num:${i + 1}">Sem líder atribuído</option>`).join('');
             }
-            return '<option value="">Selecione a Equipa (1 a 10)...</option>' +
-                eqList.map((e) => `<option value="id:${e.id}">Equipa ${e.numero_equipa}</option>`).join('');
+            return '<option value="">Selecione...</option>' +
+                eqList.map((e) => `<option value="id:${e.id}">${escapeHtml(getEquipaLabel(e))}</option>`).join('');
         }
 
         function initColabOrgFilters() {
@@ -1347,7 +2358,7 @@
 
             if (!delegacaoId) {
                 tipoSelect.innerHTML = '<option value="">Selecione primeiro a Delegação...</option>';
-                equipaSelect.innerHTML = '<option value="">Selecione a Equipa...</option>';
+                equipaSelect.innerHTML = '<option value="">Selecione...</option>';
                 renderColaboradorDropdown();
                 renderColaboradorProfile();
                 return;
@@ -1476,7 +2487,7 @@
                 const eqObj = colab.equipa_id ? dbIndex.equipaById.get(String(colab.equipa_id)) : null;
                 const delObj = (colab.delegacao_id ?? eqObj?.delegacao_id) ? dbIndex.delegacaoById.get(String(colab.delegacao_id ?? eqObj?.delegacao_id)) : null;
                 if (delObj) orgBadgeText = `${delObj.codigo_zona || ''} - ${delObj.designacao || ''} • ${orgBadgeText}`;
-                if (eqObj) orgBadgeText += ` • Equipa ${eqObj.numero_equipa}`;
+                if (eqObj) orgBadgeText += ` • ${getEquipaLabel(eqObj)}`;
             } else {
                 orgBadgeText = `Sede • ${orgBadgeText}`;
             }
@@ -1531,7 +2542,7 @@
                             <td class="p-3 text-slate-500 text-[11px]">${escapeHtml(catObj.nome)}</td>
                             <td class="p-3 font-semibold text-slate-800">${escapeHtml(comp.nome)}</td>
                             <td class="p-3 text-center" title="Próximo nível para ${escapeHtml(funcaoAcima.designacao)}">${getLevelBadge(reqLvl, false)}</td>
-                            <td class="p-3 text-center cursor-pointer hover:bg-blue-50/50 transition group" onclick="openEvalModal(${colab.id}, ${comp.id}, ${currLvl})" title="Clique para editar nível atual">
+                            <td class="p-3 text-center cursor-pointer hover:bg-blue-50/50 transition group" onclick="openEvalModal('${escapeHtml(String(colab.id))}', '${escapeHtml(String(comp.id))}', ${currLvl})" title="Clique para editar nível atual">
                                 <div class="relative">${getLevelBadge(currLvl, false)}<span class="absolute -top-1 -right-1 opacity-0 group-hover:opacity-100 text-[10px] text-schmitt-blue font-bold">✎</span></div>
                             </td>
                             <td class="p-3 text-center">${getGapStateBadge(diff, reqLvl)}</td>
@@ -1544,8 +2555,6 @@
         }
 
         function populateRegistoFormDropdowns() {
-            const funcaoSelect = $('reg-funcao');
-            if (funcaoSelect) funcaoSelect.innerHTML = dbData.funcoes.map((f) => `<option value="${f.id}">${escapeHtml(f.designacao)}</option>`).join('');
             const topoSelect = $('reg-topo');
             if (topoSelect) {
                 topoSelect.innerHTML = dbData.topo.map((t) => `<option value="${t.id}">${escapeHtml(t.nome)}</option>`).join('');
@@ -1555,16 +2564,26 @@
         }
 
         function onTopoSelectChange() {
-            const topoId = $('reg-topo')?.value;
-            const isSede = topoId == 1;
-            $('container-reg-delegacao').style.display = isSede ? 'none' : 'block';
-            $('container-reg-equipa').style.display = isSede ? 'none' : 'block';
+            const topoSelect = $('reg-topo');
+            const topoId = topoSelect?.value;
+            const topoLabel = topoSelect?.selectedOptions?.[0]?.text || '';
+            const isSede = topoId == 1 || /^sede$/i.test(topoLabel.trim());
+            const isProducao = topoId == 3 || /produ[cç][aã]o/i.test(topoLabel);
+
+            const hideOrgDetails = isSede || isProducao;
+            $('container-reg-delegacao').style.display = hideOrgDetails ? 'none' : 'block';
+            $('container-reg-equipa').style.display = hideOrgDetails ? 'none' : 'block';
             $('container-reg-tipo').style.display = 'block';
+
             const tipoSelect = $('reg-tipo');
 
             if (isSede) {
                 tipoSelect.innerHTML = '<option value="">Selecione o Departamento (Sede)...</option>' +
                     getDepartamentosSede().map((s) => `<option value="${s.id}">${escapeHtml(s.nome)}</option>`).join('');
+                tipoSelect.onchange = loadFuncoesForDepartamento;
+            } else if (isProducao) {
+                tipoSelect.innerHTML = '<option value="">Selecione o Departamento (Produção)...</option>' +
+                    (dbData.producao || []).map((p) => `<option value="${p.id}">${escapeHtml(p.nome)}</option>`).join('');
                 tipoSelect.onchange = loadFuncoesForDepartamento;
             } else {
                 const delSelect = $('reg-delegacao');
@@ -1575,16 +2594,19 @@
                 );
                 tipoSelect.innerHTML = '<option value="">Selecione primeiro a Delegação...</option>';
                 tipoSelect.onchange = () => { loadEquipasForTipo(); loadFuncoesForDepartamento(); };
-                $('reg-equipa').innerHTML = '<option value="">Selecione a Equipa (1 a 10)...</option>';
+                $('reg-equipa').innerHTML = '<option value="">Selecione...</option>';
             }
+
+            loadFuncoesForDepartamento();
         }
 
         function loadTiposForDelegacao() {
             const delVal = $('reg-delegacao')?.value;
             const tipoSelect = $('reg-tipo');
-            $('reg-equipa').innerHTML = '<option value="">Selecione a Equipa (1 a 10)...</option>';
+            $('reg-equipa').innerHTML = '<option value="">Selecione...</option>';
             if (!delVal) {
                 tipoSelect.innerHTML = '<option value="">Selecione primeiro a Delegação...</option>';
+                loadFuncoesForDepartamento();
                 return;
             }
             tipoSelect.innerHTML = '<option value="">Selecione o Departamento...</option>' +
@@ -1592,17 +2614,62 @@
             loadFuncoesForDepartamento();
         }
 
-        function loadFuncoesForDepartamento() {
-            const deptId = $('reg-tipo')?.value;
+        function getFilteredFuncoesForSelection(deptId, topoId, preserveFuncId = null) {
+            const deptStr = deptId ? String(deptId) : '';
+            const topoStr = topoId ? String(topoId) : '';
+            const preserveStr = preserveFuncId ? String(preserveFuncId) : '';
+
+            let list = [...(dbData.funcoes || [])];
+
+            if (deptStr) {
+                const byDept = list.filter((f) => String(f.departamento_id) === deptStr);
+                if (byDept.length > 0) {
+                    const byDeptAndTopo = topoStr ? byDept.filter((f) => f.topo_id == null || String(f.topo_id) === topoStr) : byDept;
+                    list = byDeptAndTopo.length > 0 ? byDeptAndTopo : byDept;
+                } else if (topoStr) {
+                    const byTopo = list.filter((f) => String(f.topo_id) === topoStr);
+                    if (byTopo.length > 0) list = byTopo;
+                }
+            } else if (topoStr) {
+                const byTopo = list.filter((f) => String(f.topo_id) === topoStr);
+                if (byTopo.length > 0) list = byTopo;
+            }
+
+            list.sort((a, b) => {
+                const ca = Number(a.codigo_cargo ?? Number.MAX_SAFE_INTEGER);
+                const cb = Number(b.codigo_cargo ?? Number.MAX_SAFE_INTEGER);
+                if (ca !== cb) return ca - cb;
+                return String(a.designacao || '').localeCompare(String(b.designacao || ''));
+            });
+
+            if (preserveStr && !list.some((f) => String(f.id) === preserveStr)) {
+                const preservedObj = dbIndex.funcById.get(preserveStr);
+                if (preservedObj) list.unshift(preservedObj);
+            }
+
+            return list;
+        }
+
+        function loadFuncoesForDepartamento(preserveFuncId = null) {
+            const deptId = $('reg-tipo')?.value || '';
+            const topoId = $('reg-topo')?.value || '';
             const funcaoSelect = $('reg-funcao');
-            if (!deptId) {
-                funcaoSelect.innerHTML = dbData.funcoes.map((f) => `<option value="${f.id}">${escapeHtml(f.designacao)}</option>`).join('');
+            if (!funcaoSelect) return;
+
+            const currentSelected = preserveFuncId ?? funcaoSelect.value;
+            const funcoes = getFilteredFuncoesForSelection(deptId, topoId, currentSelected);
+
+            if (funcoes.length === 0) {
+                funcaoSelect.innerHTML = '<option value="">Sem funções disponíveis para a seleção</option>';
                 return;
             }
-            const funcoes = dbIndex.funcsByDept.get(String(deptId)) || [];
-            funcaoSelect.innerHTML = funcoes.length > 0
-                ? funcoes.map((f) => `<option value="${f.id}">${escapeHtml(f.designacao)}</option>`).join('')
-                : '<option value="">Sem funções para este departamento</option>';
+
+            funcaoSelect.innerHTML = '<option value="">Selecione a Função Atual...</option>' +
+                funcoes.map((f) => `<option value="${f.id}">${escapeHtml(f.designacao)}</option>`).join('');
+
+            if (currentSelected && funcoes.some((f) => String(f.id) === String(currentSelected))) {
+                funcaoSelect.value = String(currentSelected);
+            }
         }
 
         function loadEquipasForTipo() {
@@ -1610,7 +2677,116 @@
             const deptId = $('reg-tipo')?.value;
             $('reg-equipa').innerHTML = deptId
                 ? buildEquipaOptionsHtml(delId, deptId)
-                : '<option value="">Selecione a Equipa (1 a 10)...</option>';
+                : '<option value="">Selecione...</option>';
+        }
+
+        function setColaboradorFormMode(existingColab = null) {
+            const badge = $('reg-colab-mode-badge');
+            const hint = $('reg-colab-lookup-hint');
+            const btnLabel = $('btn-save-colaborador-label');
+
+            if (existingColab) {
+                editingColaboradorId = existingColab.id;
+                if (badge) {
+                    badge.className = 'font-bold text-amber-700 flex items-center gap-2';
+                    badge.innerHTML = `<i data-lucide="user-check" class="w-4 h-4"></i><span>Modo: Edição — Colaborador encontrado (ID #${escapeHtml(existingColab.id)})</span>`;
+                }
+                if (hint) {
+                    hint.className = 'text-[11px] font-semibold text-amber-700';
+                    hint.textContent = 'Registo existente: pode alterar os dados e atualizar.';
+                }
+                if (btnLabel) btnLabel.textContent = 'Atualizar Colaborador';
+            } else {
+                editingColaboradorId = null;
+                if (badge) {
+                    badge.className = 'font-bold text-schmitt-blue flex items-center gap-2';
+                    badge.innerHTML = `<i data-lucide="user-plus" class="w-4 h-4"></i><span>Modo: Novo Registo</span>`;
+                }
+                if (hint) {
+                    hint.className = 'text-[11px] text-slate-500';
+                    hint.textContent = 'num_mec não encontrado na tabela: será gravado como novo registo.';
+                }
+                if (btnLabel) btnLabel.textContent = 'Guardar Colaborador';
+            }
+
+            refreshIcons();
+        }
+
+        function applyColaboradorToRegForm(colab) {
+            $('reg-nome').value = colab.nome || '';
+            $('reg-email').value = colab.email || '';
+
+            const eqObj = colab.equipa_id ? dbIndex.equipaById.get(String(colab.equipa_id)) : null;
+            const delId = colab.delegacao_id ?? eqObj?.delegacao_id ?? null;
+            const deptId = colab.departamento_id ?? eqObj?.departamento_id ?? null;
+
+            let topoId = colab.topo_id;
+            if (!topoId) {
+                if (delId || eqObj) topoId = 2;
+                else if (deptId && (dbData.producao || []).some((p) => String(p.id) === String(deptId))) topoId = 3;
+                else if (deptId && getDepartamentosSede().some((s) => String(s.id) === String(deptId))) topoId = 1;
+                else topoId = 2;
+            }
+
+            const topoSelect = $('reg-topo');
+            if (topoSelect && Array.from(topoSelect.options).some((o) => String(o.value) === String(topoId))) {
+                topoSelect.value = String(topoId);
+            }
+            onTopoSelectChange();
+
+            if (String(topoId) === '2') {
+                if (delId && $('reg-delegacao')) {
+                    $('reg-delegacao').value = String(delId);
+                    loadTiposForDelegacao();
+                }
+                if (deptId && $('reg-tipo')) {
+                    $('reg-tipo').value = String(deptId);
+                    loadEquipasForTipo();
+                }
+                if (colab.equipa_id && $('reg-equipa')) {
+                    const eqSelect = $('reg-equipa');
+                    if (Array.from(eqSelect.options).some((o) => o.value === `id:${colab.equipa_id}`)) {
+                        eqSelect.value = `id:${colab.equipa_id}`;
+                    } else if (eqObj && Array.from(eqSelect.options).some((o) => o.value === `num:${eqObj.numero_equipa}`)) {
+                        eqSelect.value = `num:${eqObj.numero_equipa}`;
+                    }
+                }
+            } else if (deptId && $('reg-tipo')) {
+                $('reg-tipo').value = String(deptId);
+            }
+
+            loadFuncoesForDepartamento(colab.funcao_atual_id || '');
+        }
+
+        function onRegNumMecInput() {
+            const raw = ($('reg-num-mec')?.value || '').trim();
+            if (!raw) {
+                setColaboradorFormMode(null);
+                if ($('reg-colab-lookup-hint')) {
+                    $('reg-colab-lookup-hint').className = 'text-[11px] text-slate-500';
+                    $('reg-colab-lookup-hint').textContent = 'Pesquisa automática por num_mec';
+                }
+                return;
+            }
+
+            const existing = findColaboradorByNumMec(raw);
+            if (existing) {
+                setColaboradorFormMode(existing);
+                applyColaboradorToRegForm(existing);
+            } else {
+                setColaboradorFormMode(null);
+            }
+        }
+
+        function resetColaboradorForm() {
+            $('form-colab-registo')?.reset();
+            editingColaboradorId = null;
+            populateRegistoFormDropdowns();
+            setColaboradorFormMode(null);
+            if ($('reg-colab-lookup-hint')) {
+                $('reg-colab-lookup-hint').className = 'text-[11px] text-slate-500';
+                $('reg-colab-lookup-hint').textContent = 'Pesquisa automática por num_mec';
+            }
         }
 
         async function resolveEquipaIdForSave(delegacaoId, departamentoId, equipaVal) {
@@ -1627,7 +2803,7 @@
 
                 const res = await mutateDatabase('equipas', 'insert', { delegacao_id: delegacaoId, departamento_id: departamentoId, numero_equipa: num });
                 const createdId = res.row?.id ?? res.data?.id ?? Date.now();
-                applyLocalMutation('equipas', 'insert', { delegacao_id: delegacaoId, departamento_id: departamentoId, numero_equipa: num }, null, { id: createdId });
+                applyLocalMutation('equipas', 'insert', { delegacao_id: delegacaoId, departamento_id: departamentoId, numero_equipa: num }, null, { row: { id: createdId } });
                 return createdId;
             }
             return parseInt(equipaVal, 10) || null;
@@ -1636,37 +2812,54 @@
         async function handleSaveColaborador(e) {
             e.preventDefault();
             const nome = $('reg-nome').value.trim();
-            const numMec = $('reg-num-mec').value ? parseInt($('reg-num-mec').value, 10) : null;
-            const email = $('reg-email').value.trim();
+            const rawNumMec = $('reg-num-mec').value.trim();
+            const numMec = rawNumMec !== '' ? parseInt(rawNumMec, 10) : null;
+            const email = $('reg-email').value.trim() || null;
             const funcaoId = $('reg-funcao').value ? parseInt($('reg-funcao').value, 10) : null;
-            const topoId = $('reg-topo').value;
-            const delegacaoId = (topoId == 2 && $('reg-delegacao')?.value) ? parseInt($('reg-delegacao').value, 10) : null;
+            const topoId = $('reg-topo').value ? parseInt($('reg-topo').value, 10) : null;
+            const delegacaoId = (topoId === 2 && $('reg-delegacao')?.value) ? parseInt($('reg-delegacao').value, 10) : null;
             const departamentoId = $('reg-tipo')?.value ? parseInt($('reg-tipo').value, 10) : null;
-            const equipaRawVal = (topoId == 2 && $('reg-equipa')?.value) ? $('reg-equipa').value : null;
+            const equipaRawVal = (topoId === 2 && $('reg-equipa')?.value) ? $('reg-equipa').value : null;
             const feedback = $('form-feedback');
 
             if (!nome) return;
-            if (topoId == 2 && (!delegacaoId || !departamentoId || !equipaRawVal)) {
+            if (topoId === 2 && (!delegacaoId || !departamentoId || !equipaRawVal)) {
                 feedback.className = 'p-3 text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 block';
-                feedback.innerText = 'Para Delegações, selecione Delegação, Departamento e Equipa (1 a 10).';
+                feedback.innerText = 'Para Delegações, selecione Delegação, Departamento e Equipa.';
                 return;
             }
 
+            const existingByMec = rawNumMec !== '' ? findColaboradorByNumMec(rawNumMec) : null;
+            const targetId = editingColaboradorId ?? existingByMec?.id ?? null;
+            const acao = targetId != null ? 'update' : 'insert';
+
             try {
-                const equipaId = topoId == 2 ? await resolveEquipaIdForSave(delegacaoId, departamentoId, equipaRawVal) : null;
-                const payload = { nome, num_mec: numMec, email, funcao_atual_id: funcaoId, departamento_id: departamentoId, equipa_id: equipaId, delegacao_id: delegacaoId };
-                const res = await mutateDatabase('colaboradores', 'insert', payload);
-                applyLocalMutation('colaboradores', 'insert', payload, null, res);
+                const equipaId = topoId === 2 ? await resolveEquipaIdForSave(delegacaoId, departamentoId, equipaRawVal) : null;
+                const payload = {
+                    nome,
+                    num_mec: numMec,
+                    email,
+                    funcao_atual_id: funcaoId,
+                    departamento_id: departamentoId,
+                    equipa_id: equipaId,
+                    delegacao_id: delegacaoId,
+                    topo_id: topoId
+                };
+
+                const res = await mutateDatabase('colaboradores', acao, payload, targetId);
+                applyLocalMutation('colaboradores', acao, payload, targetId, res);
 
                 feedback.className = 'p-3 text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 block';
-                feedback.innerText = 'Colaborador registado com sucesso!';
-                $('form-colab-registo').reset();
-                populateRegistoFormDropdowns();
+                feedback.innerText = acao === 'update'
+                    ? `Colaborador "${nome}" (num_mec: ${rawNumMec}) atualizado com sucesso!`
+                    : `Colaborador "${nome}" registado com sucesso!`;
+
+                resetColaboradorForm();
                 populateDashboardDropdowns();
                 renderColaboradorDropdown();
             } catch (err) {
                 feedback.className = 'p-3 text-xs font-semibold bg-red-50 text-red-800 border border-red-200 block';
-                feedback.innerText = 'Erro ao registar colaborador: ' + err.message;
+                feedback.innerText = (acao === 'update' ? 'Erro ao atualizar colaborador: ' : 'Erro ao registar colaborador: ') + err.message;
             }
         }
 
@@ -1813,20 +3006,6 @@
                 const rMec = r.num_mec ?? r.numero_mecanografico ?? r.mec ?? r.numMec;
                 return matchNumMec(rMec, numMecTarget, targetNum);
             });
-
-            if (registos.length === 0) {
-                try {
-                    const resForm = await fetch(`/api/formacoes?num_mec=${encodeURIComponent(numMecTarget)}`);
-                    if (resForm.ok) {
-                        const dataForm = await resForm.json();
-                        const rows = Array.isArray(dataForm) ? dataForm : (dataForm.formacoes_realizadas || dataForm.data || dataForm.rows || []);
-                        registos = rows.filter((r) => {
-                            const rMec = r.num_mec ?? r.numero_mecanografico ?? r.mec ?? r.numMec;
-                            return rMec === undefined || matchNumMec(rMec, numMecTarget, targetNum);
-                        });
-                    }
-                } catch (_) {}
-            }
 
             const colab = dbIndex.colabByMec.get(numMecTarget) || dbData.colaboradores.find((c) => matchNumMec(c.num_mec, numMecTarget, targetNum));
             registos = [...registos].sort((a, b) => {
@@ -2029,6 +3208,7 @@
                 const res = await insertFormacaoWithFallback(payload);
                 applyLocalMutation('formacoes_realizadas', 'insert', payload, null, res);
                 populateFormacoesDatalist();
+                renderDashboard();
 
                 feedback.className = 'p-3 text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 block';
                 feedback.innerText = `Formação "${formacao}" registada com sucesso para o nº mecanográfico ${rawNumMec}.`;
@@ -2222,6 +3402,7 @@
             }
 
             populateFormacoesDatalist();
+            renderDashboard();
             if (feedback) {
                 feedback.className = `p-3 text-xs font-semibold block ${errors.length === 0 ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}`;
                 feedback.innerText = errors.length === 0
@@ -2240,8 +3421,8 @@
                 const grpBtn = $(`top-group-${grp}`);
                 if (grpBtn) {
                     grpBtn.className = grp === meta.group
-                        ? 'py-5 border-b-2 border-sky-400 text-white font-semibold transition whitespace-nowrap inline-flex items-center gap-1.5'
-                        : 'py-5 border-b-2 border-transparent text-slate-200 hover:text-white transition whitespace-nowrap inline-flex items-center gap-1.5';
+                        ? 'splus-nav-item is-active-group'
+                        : 'splus-nav-item';
                 }
             });
 
@@ -2252,17 +3433,17 @@
                 const topLink = $(`top-link-${slug}`);
                 if (topLink) {
                     topLink.className = active
-                        ? 'w-full text-left px-4 py-3 text-xs border-l-2 border-sky-400 bg-white/10 text-white font-semibold hover:bg-white/10 transition'
-                        : 'w-full text-left px-4 py-3 text-xs border-l-2 border-transparent text-slate-200 hover:text-white hover:bg-white/5 transition';
+                        ? 'splus-flyout-link is-active-link'
+                        : 'splus-flyout-link';
                 }
 
                 const mobLink = $(`mobile-link-${slug}`);
                 if (mobLink) {
                     mobLink.className = active
-                        ? 'w-full text-left py-2.5 px-3 border-l-2 border-sky-400 bg-white/5 text-white font-semibold transition flex items-center justify-between'
-                        : 'w-full text-left py-2.5 px-3 border-l-2 border-transparent text-slate-200 hover:text-white hover:bg-white/5 transition flex items-center justify-between';
+                        ? 'w-full text-left py-2.5 px-3.5 border-l-3 border-[#0072bc] bg-[#0b192c] text-white font-semibold transition flex items-center justify-between'
+                        : 'w-full text-left py-2.5 px-3.5 border-l-3 border-transparent text-slate-200 hover:text-[#00bef1] hover:bg-white/5 transition flex items-center justify-between';
                     const chev = mobLink.querySelector('[data-lucide="chevron-right"]');
-                    if (chev) chev.className = `w-4 h-4 ${active ? 'text-sky-400' : 'text-slate-500'}`;
+                    if (chev) chev.className = `w-4 h-4 ${active ? 'text-[#00bef1]' : 'text-slate-500'}`;
                 }
             });
 
@@ -2278,11 +3459,13 @@
                 populateFormacoesDatalist();
                 onFormacaoNumMecInput();
             } else if (tabId === 'tab-eval') {
-                populateRegistoFormDropdowns();
+                resetColaboradorForm();
+            } else if (tabId === 'tab-matriz-formacoes') {
+                populateCatalogFormacoesUI();
+                renderCatalogFormacoesTable();
             }
         }
     </script>
 </body>
 </html>
-
 
