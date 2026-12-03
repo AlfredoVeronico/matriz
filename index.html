@@ -34,22 +34,21 @@
             document.head.appendChild(s);
         }
     </script>
+#btn-save-colaborador,
+#level-modal-submit,
+.bg-schmitt-blue {
+    background-color: #0055A5;
+    color: #ffffff;
+}
 
-<script>
-    window.tailwind = window.tailwind || {};
-    window.tailwind.config = {
-        theme: {
-            extend: {
-                colors: {
-                    schmitt: {
-                        blue: '#0055A5',
-                        darkBlue: '#041e42'
-                    }
-                }
-            }
-        }
-    };
-</script>
+#btn-save-colaborador:hover,
+#level-modal-submit:hover,
+.bg-schmitt-blue:hover,
+.hover\:bg-schmitt-darkBlue:hover {
+    background-color: #041e42;
+    color: #ffffff;
+}
+
     
     <script src="./assets/tailwindcss.js" onerror="loadTailwindFallback()"></script>
     <script>
