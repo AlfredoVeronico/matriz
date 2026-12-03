@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 
-const SCHEMA = process.env.SUPABASE_SCHEMA || 'teste';
+const SCHEMA = process.env.SUPABASE_SCHEMA || 'public';
 
 const TABELAS_PERMITIDAS = new Set([
   'colaboradores',
