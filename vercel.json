@@ -1,13 +1,12 @@
 
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "frame-ancestors 'self' https://academia.intern.schmitt-aufzuege.com"
+          "value": "frame-ancestors 'self' https://academia.intern.schmitt-aufzuege.com;"
         }
       ]
     }
